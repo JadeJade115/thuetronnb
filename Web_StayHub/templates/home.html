@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+.card-gallery {
+    position: relative;
+}
+
+/* Nút trái tim */
+.favorite-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    z-index: 10;
+    border: none; /* Đảm bảo không có viền button mặc định */
+}
+
+/* Icon */
+.favorite-btn i {
+    font-size: 16px;
+    color: #666;
+    transition: all 0.25s ease;
+}
+
+/* Hover */
+.favorite-btn:hover {
+    background: #ffe6e6;
+}
+
+.favorite-btn:hover i {
+    color: #e60023;
+}
+
+/* Active - Khi tin đã được lưu */
+.favorite-btn.active i {
+    color: #e60023;
+    font-weight: 900; /* fas */
+}
+</style>
+
+<main class="stayhub-main-container">
+    <div class="container main-layout-grid">
+        <aside class="sidebar-left">
+            <div class="ad-sticky">
+                <div class="ad-block">
+                    <a href="https://bds123.vn/" target="_blank" rel="nofollow">
+                        <img src="https://staticfile.bds123.vn/images/quangcao/bds123-300x600b.gif"
+                            alt="Chuyên trang bất động sản"
+                            style="width: 100%; border-radius: 8px;" />
+                    </a>
+                </div>
+                <div class="ad-block">
+                    <a href="https://thuecanho123.com/" target="_blank" rel="nofollow">
+                        <img src="https://thuecanho123.com/static/images/banner-sidebar.png"
+                            alt="Thuê căn hộ 123"
+                            style="width: 100%; border-radius: 8px;" />
+                    </a>
+                </div>
+                <div class="ad-block ad-block-small">
+                    <a href="https://www.example.com/khuyenmai" target="_blank" rel="nofollow">
+                        <img src="https://via.placeholder.com/160x100/f5a623/fff?text=BIG+SALE+2026"
+                            alt="Khuyến mãi hot"
+                            style="width: 100%; border-radius: 8px;" />
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <section class="main-content-area">
+            <div class="content-white-box">
+                <div class="section-header">
+                    <h1 class="main-title">Cho Thuê Phòng Trọ, Thuê Nhà Trọ Giá Rẻ, Mới Nhất 2026</h1>
+                    <p class="listing-count">Hiện có <strong>80,180</strong> tin đăng đang hoạt động</p>
+                </div>
+
+                <div class="province-selector">
+                    <h2 class="sub-title">Tỉnh thành phổ biến</h2>
+                    <div class="tab-button-group">
+                        <a href="?city=TP.HCM{% if selected_cate %}&category={{ selected_cate }}{% endif %}"
+                           class="btn-tab {% if selected_city == 'TP.HCM' %}active{% endif %}">
+                           TP. Hồ Chí Minh
+                        </a>
+                        <a href="?city=Hà Nội{% if selected_cate %}&category={{ selected_cate }}{% endif %}"
+                           class="btn-tab {% if selected_city == 'Hà Nội' %}active{% endif %}">
+                           Hà Nội
+                        </a>
+                        <a href="?city=Đà Nẵng{% if selected_cate %}&category={{ selected_cate }}{% endif %}"
+                           class="btn-tab {% if selected_city == 'Đà Nẵng' %}active{% endif %}">
+                           Đà Nẵng
+                        </a>
+                        <a href="?city=Bình Dương{% if selected_cate %}&category={{ selected_cate }}{% endif %}"
+                           class="btn-tab {% if selected_city == 'Bình Dương' %}active{% endif %}">
+                           Bình Dương
+                        </a>
+                        <a href="{% if selected_cate %}?category={{ selected_cate }}{% else %}/{% endif %}"
+                           class="btn-tab btn-more">
+                           Tất cả <i class="fas fa-angle-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="filter-tabs-wrapper" style="margin: 20px 0; border-bottom: 1px solid #eee;">
+                    <div class="filter-tabs" style="display: flex; gap: 25px; padding-bottom: 2px;">
+                        <a href="?sort=recommend{{ common_params }}"
+                           class="filter-tab-item {% if sort_by == 'recommend' or not sort_by %}active{% endif %}">
+                           Đề xuất
+                        </a>
+                        <a href="?sort=newest{{ common_params }}"
+                           class="filter-tab-item {% if sort_by == 'newest' %}active{% endif %}">
+                           Mới đăng
+                        </a>
+                        <a href="?sort=owner{{ common_params }}"
+                           class="filter-tab-item {% if sort_by == 'owner' %}active{% endif %}">
+                           Chủ sở hữu đăng
+                        </a>
+                        <a href="?sort=agent{{ common_params }}"
+                           class="filter-tab-item {% if sort_by == 'agent' %}active{% endif %}">
+                           Môi giới đăng
+                        </a>
+                    </div>
+                </div>
+
+                <div class="listings-container">
+    {% for post in posts %}
+
+        {% if post.pkg_code == 'PK_VIPNB' %}
+        <article class="listing-card pkg-PK_VIPNB">
+
+            <div class="card-gallery">
+                <div class="badge-vipnb">TIN NỔI BẬT</div>
+
+                <button class="favorite-btn {% if post.roompostid.strip in list_favorite_ids %}active{% endif %}"
+                        onclick="toggleHeart(this, '{{ post.roompostid.strip }}')">
+                    <i class="{% if post.roompostid.strip in list_favorite_ids %}fas{% else %}far{% endif %} fa-heart"></i>
+                </button>
+
+                {% with collage_images=post.roomid.collage_images %}
+                    <div class="main-img-wrap">
+                        <img src="{{ collage_images.0.imageurl|default:'https://via.placeholder.com/2frx2fr' }}" alt="{{ post.title }}">
+                    </div>
+
+                    {% if collage_images.1 %}
+                    <div class="sub-img-wrap-1">
+                        <img src="{{ collage_images.1.imageurl }}" alt="Sub Image 1">
+                    </div>
+                    {% endif %}
+
+                    {% if collage_images.2 %}
+                    <div class="sub-img-wrap-2">
+                        <img src="{{ collage_images.2.imageurl }}" alt="Sub Image 2">
+                    </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <div class="card-info">
+                <div>
+                    <div class="info-meta-top">{{ post.roomid.categoryid.name }}</div>
+
+                    <a href="{% url 'room_detail' post.roompostid %}" class="title-link-PK_VIPNB">
+                        <i class="fas fa-star" style="color: #FFD700; margin-right: 3px;"></i>
+                        {{ post.title|upper }}
+                    </a>
+
+                    <div class="price-value">{{ post.price_display|floatformat:1 }} triệu/tháng</div>
+                </div>
+
+                <div class="location-meta">
+                    {{ post.roomid.ward }}, {{ post.roomid.district }}, {{ post.roomid.city }}
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <div class="user-info">
+                    <i class="far fa-user-circle"></i>
+                    <span>{{ post.userid.fullname }}</span>
+                </div>
+
+                <span>
+                    {% if post.user_role == 'Owner' %} Chủ nhà đăng {% else %} Môi giới {% endif %}
+                    • {{ post.timestart|timesince }} trước
+                </span>
+            </div>
+        </article>
+
+        {% else %}
+        <article class="listing-card standard">
+
+            <div class="card-gallery">
+
+                <button class="favorite-btn {% if post.roompostid.strip in list_favorite_ids %}active{% endif %}"
+                        onclick="toggleHeart(this, '{{ post.roompostid.strip }}')">
+                    <i class="{% if post.roompostid.strip in list_favorite_ids %}fas{% else %}far{% endif %} fa-heart"></i>
+                </button>
+
+                <div class="main-img">
+                    {% if pkg == 'PK_VIP1' %} <div class="badge-vip">TIN VIP 1</div>
+                    {% elif pkg == 'PK_VIP2' %} <div class="badge-vip">TIN VIP 2</div>
+                    {% elif pkg == 'PK_VIP3' %} <div class="badge-vip">TIN VIP 3</div> {% endif %}
+
+                    {% with post.roomid.images_set.all|first as first_image %}
+                        <img src="{{ first_image.imageurl|default:'https://via.placeholder.com/240x160' }}" alt="{{ post.title }}">
+                    {% endwith %}
+                </div>
+            </div>
+
+            <div class="card-info">
+                <div>
+                    <h3 class="card-title">
+                        <a href="{% url 'room_detail' post.roompostid %}" class="title-link title-link-{{ pkg }}">
+                            {% if pkg != 'PK_FREE' %}
+                                <i class="fas fa-star" style="color: #FFD700; margin-right: 3px;"></i>
+                            {% endif %}
+                            {{ post.title|upper }}
+                        </a>
+                    </h3>
+
+                    <div class="price-value">{{ post.price_display|floatformat:1 }} triệu/tháng</div>
+
+                    <div class="card-meta">
+                        {{ post.roomid.area }} m² • {{ post.roomid.ward }}, {{ post.roomid.district }}
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="user-info">
+                        <i class="far fa-user-circle"></i>
+                        <span>{{ post.userid.fullname }}</span>
+                    </div>
+                    <span>{{ post.timestart|timesince }} trước</span>
+                </div>
+            </div>
+        </article>
+        {% endif %}
+
+    {% empty %}
+        <p style="text-align: center; padding: 20px;">Hiện tại chưa có tin đăng nào.</p>
+    {% endfor %}
+</div>
+
+        </section>
+
+        <aside class="sidebar-right">
+            <div class="widget">
+                <h3 class="widget-title">Xem theo khoảng giá</h3>
+                <div class="widget-grid">
+                    <a href="?price=0-1{% if selected_city %}&city={{ selected_city }}{% endif %}">Dưới 1 triệu</a>
+                    <a href="?price=1-2{% if selected_city %}&city={{ selected_city }}{% endif %}">1 - 2 triệu</a>
+                    <a href="?price=2-3{% if selected_city %}&city={{ selected_city }}{% endif %}">2 - 3 triệu</a>
+                    <a href="?price=3-5{% if selected_city %}&city={{ selected_city }}{% endif %}">3 - 5 triệu</a>
+                    <a href="?price=5-15{% if selected_city %}&city={{ selected_city }}{% endif %}">5 - 10 triệu</a>
+                    <a href="?price=10-20{% if selected_city %}&city={{ selected_city }}{% endif %}">10 - 20 triệu</a>
+                    <a href="?price=20-999{% if selected_city %}&city={{ selected_city }}{% endif %}">Trên 20 triệu</a>
+                </div>
+            </div>
+
+            <div class="widget">
+                <h3 class="widget-title">Xem theo diện tích</h3>
+                <div class="widget-grid">
+                    <a href="?area=0-20{% if selected_city %}&city={{ selected_city }}{% endif %}">Dưới 20 m²</a>
+                    <a href="?area=20-30{% if selected_city %}&city={{ selected_city }}{% endif %}">20 - 30 m²</a>
+                    <a href="?area=30-50{% if selected_city %}&city={{ selected_city }}{% endif %}">30 - 50 m²</a>
+                    <a href="?area=50-100{% if selected_city %}&city={{ selected_city }}{% endif %}">50 - 100 m²</a>
+                    <a href="?area=100-999{% if selected_city %}&city={{ selected_city }}{% endif %}">Trên 100 m²</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<script>
+function toggleHeart(button, postId) {
+    // Gọi đến URL xử lý lưu tin
+    fetch(`/toggle-favorite/${postId}/`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const icon = button.querySelector('i');
+        if (data.is_saved) {
+            // Đã lưu: icon tim đặc (fas) màu đỏ
+            icon.classList.remove('far');
+            icon.classList.add('fas');
+            button.classList.add('active');
+            icon.style.color = '#E03C31';
+        } else {
+            // Hủy lưu: icon tim rỗng (far) màu xám
+            icon.classList.remove('fas');
+            icon.classList.add('far');
+            button.classList.remove('active');
+            icon.style.color = '#666';
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+</script>
+
+{% endblock %}

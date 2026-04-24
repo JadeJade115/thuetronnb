@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .saved-container { max-width: 900px; margin: 20px auto; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .saved-header { padding: 15px 20px; border-bottom: 2px solid #FFBA00; }
+    .saved-header h2 { font-size: 18px; margin: 0; color: #333; }
+    
+    .saved-item { display: flex; gap: 15px; padding: 15px 20px; border-bottom: 1px solid #eee; transition: 0.2s; position: relative; }
+    .saved-item:hover { background-color: #f9f9f9; }
+    
+    .item-img-wrapper { width: 140px; height: 100px; position: relative; flex-shrink: 0; }
+    .item-img-wrapper img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+
+    .item-main { flex: 1; }
+    .item-title { font-size: 15px; font-weight: 600; color: #055699; line-height: 1.4; margin-bottom: 5px; display: block; text-decoration: none; }
+    .item-title:hover { color: #e60023; }
+    .item-price { color: #E03C31; font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+
+    .item-info-footer { display: flex; align-items: center; gap: 15px; font-size: 13px; color: #888; }
+    .owner-tag { display: flex; align-items: center; gap: 5px; }
+    .owner-tag img { width: 18px; height: 18px; border-radius: 50%; }
+
+    .item-actions { display: flex; align-items: center; gap: 15px; margin-left: auto; }
+    .btn-chat-outline { border: 1px solid #28a745; color: #28a745; padding: 5px 15px; border-radius: 20px; font-size: 14px; background: #fff; transition: 0.3s; cursor: pointer; }
+    .btn-chat-outline:hover { background: #28a745; color: #fff; }
+    .heart-icon { color: #E03C31; font-size: 20px; cursor: pointer; transition: transform 0.2s; }
+    .heart-icon:hover { transform: scale(1.2); }
+</style>
+
+<div class="saved-container">
+    <div class="saved-header">
+        <h2>Tin đăng đã lưu ({{ saved_list.paginator.count }})</h2>
+    </div>
+
+    <div class="saved-list">
+        {% for item in saved_list %}
+        <div class="saved-item" id="row-{{ item.roompostid.roompostid|cut:' ' }}">
+            <div class="item-img-wrapper">
+                {% with first_img=item.roompostid.roomid.images_set.first %}
+                    <img src="{% if first_img %}{{ first_img.imageurl }}{% else %}{% static 'images/room-default.jpg' %}{% endif %}" alt="Room">
+                {% endwith %}
+            </div>
+
+            <div class="item-main">
+                <a href="{% url 'room_detail' item.roompostid.roompostid|cut:' ' %}" class="item-title">
+                    {{ item.roompostid.title|upper }}
+                </a>
+                <div class="item-price">
+                    {{ item.roompostid.price_display|default:item.roompostid.price }} VND/tháng
+                </div>
+
+                <div class="item-info-footer">
+                    <span class="owner-tag">
+                        <img src="{{ item.roompostid.userid.avatar|default:'https://i.pravatar.cc/20' }}">
+                        {{ item.roompostid.userid.fullname }}
+                    </span>
+                    <span>• {{ item.savedat|timesince }} trước</span>
+                    <span>• {{ item.roompostid.roomid.district|cut:" " }}</span>
+                </div>
+            </div>
+
+            <div class="item-actions">
+                <i class="fas fa-heart heart-icon" onclick="unSave('{{ item.roompostid.roompostid|cut:' ' }}')"></i>
+            </div>
+        </div>
+        {% empty %}
+        <div style="padding: 60px 20px; text-align: center; color: #999;">
+            <i class="far fa-heart" style="font-size: 40px; margin-bottom: 15px; display: block;"></i>
+            <p>Bạn chưa lưu tin đăng nào.</p>
+            <a href="{% url 'home' %}" style="color: #055699; text-decoration: underline;">Khám phá ngay</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function unSave(postId) {
+    if(confirm('Bạn muốn bỏ lưu tin này khỏi danh sách?')) {
+        // Sửa đường dẫn fetch cho khớp với urls.py và views.py của bạn
+        fetch(`/toggle-favorite/${postId}/`, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Nếu trả về is_saved = False nghĩa là đã xóa thành công
+            if (data.is_saved === false) {
+                const element = document.getElementById(`row-${postId}`);
+                if (element) {
+                    element.style.transform = 'translateX(20px)';
+                    element.style.opacity = '0';
+                    setTimeout(() => {
+                        element.remove();
+                        // Nếu xóa hết thì reload để hiện thông báo trống
+                        if (document.querySelectorAll('.saved-item').length === 0) {
+                            location.reload();
+                        }
+                    }, 300);
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Lỗi:', error);
+            alert('Có lỗi xảy ra, vui lòng thử lại sau.');
+        });
+    }
+}
+</script>
+{% endblock %}

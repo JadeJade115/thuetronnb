@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+    --primary: #0F4C5C;   /* Navy đậm chuyên nghiệp */
+    --accent: #2EC4B6;    /* Mint/Teal hiện đại */
+    --bg: #F4F6F8;
+    --card: #FFFFFF;
+    --orange: #ff642b;
+}
+
+body { background: var(--bg); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+.payment-wrapper { max-width: 1100px; margin: 40px auto; }
+
+.card-modern {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 30px;
+    border: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    margin-bottom: 25px;
+}
+
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+}
+
+/* Priority Options */
+.priority-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #e4e7ea;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+.priority-option:hover { border-color: var(--orange); background: #fffaf8; }
+.priority-option.active { border: 2px solid var(--orange); background: #fff5f0; }
+.priority-info strong { color: var(--primary); display: block; margin-bottom: 4px; }
+.priority-info small { color: #6c757d; font-size: 13px; }
+.priority-price { font-weight: 800; color: var(--orange); font-size: 16px; }
+
+/* Order Table */
+.order-table td { padding: 12px 0; font-size: 15px; border-bottom: 1px dashed #f0f0f0; }
+.order-table tr:last-child td { border-bottom: none; }
+.total-price { font-size: 28px; font-weight: 800; color: #e63946; }
+
+/* Payment Method Item */
+.payment-method {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border: 1px solid #e4e7ea;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.payment-method:hover { border-color: var(--accent); background: #f2fffd; }
+.payment-method.active { border: 2px solid var(--accent); background: #ecfffb; }
+
+.payment-icon { font-size: 22px; color: var(--accent); width: 30px; text-align: center; }
+.payment-text strong { font-size: 15px; color: var(--primary); }
+.payment-text span { font-size: 13px; color: #6c757d; }
+
+/* Note & Sidebar */
+.note-label { font-weight: 700; font-size: 13px; color: #6c757d; margin-bottom: 10px; text-transform: uppercase; }
+textarea {
+    width: 100%; padding: 15px; border-radius: 12px; border: 1px solid #e4e7ea;
+    font-size: 14px; resize: none; transition: 0.2s; background: #fafafa;
+}
+textarea:focus { border-color: var(--accent); outline: none; background: #fff; }
+
+.btn-pay {
+    width: 100%; margin-top: 20px; padding: 16px; border: none; border-radius: 12px;
+    font-weight: 700; font-size: 16px; color: white;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    transition: all 0.3s ease;
+}
+.btn-pay:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(15, 76, 92, 0.2); }
+
+.info-badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: #e0f2f1; color: #00796b; font-weight: 600; }
+</style>
+
+<div class="container payment-wrapper">
+    <form id="payment-form" method="POST">
+        {% csrf_token %}
+        <div class="row g-4">
+            <div class="col-lg-7">
+
+                <div class="card-modern" style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                    <div class="section-title" style="font-weight: 700; font-size: 16px; margin-bottom: 20px; color: #2d3748; display: flex; align-items: center; gap: 10px;">
+                        <i class="fa-solid fa-layer-group" style="color: #3b82f6;"></i>
+                        Chọn mức độ ưu tiên hiển thị
+                    </div>
+
+                    {% for pr in priorities %}
+                    <label class="priority-option {% if pr.priorityid == post.priorityid.priorityid %}active{% endif %}"
+                           style="display: flex; align-items: center; padding: 15px 20px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 12px; cursor: pointer; transition: 0.2s;">
+
+                        <input type="radio" name="priority_type" value="{{ pr.priorityid }}"
+                               data-price="{{ pr.price|floatformat:0 }}"
+                               {% if pr.priorityid == post.priorityid.priorityid %}checked{% endif %}
+                               style="width: 18px; height: 18px; margin-right: 15px; cursor: pointer;">
+
+                        <div class="priority-info" style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center;">
+                            <strong style="font-size: 15px; color: #2d3748; margin-bottom: 2px; display: block;">{{ pr.priorityname }}</strong>
+                            <small style="color: #718096; line-height: 1.4; font-size: 12.5px; display: block; max-width: 85%;">{{ pr.description|default:"Hiển thị tin đăng ở vị trí ưu tiên cao." }}</small>
+                        </div>
+
+                        <div class="priority-price" style="font-weight: 800; color: #ff642b; font-size: 16px; min-width: 100px; text-align: right;">
+                            {{ pr.price|floatformat:0 }}đ
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <div class="card-modern">
+                    <div class="section-title">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        Tóm tắt đơn hàng
+                    </div>
+                    <table class="table table-borderless order-table" style="width: 100%; border-collapse: separate; border-spacing: 0 12px;">
+                        <tr>
+                            <td class="text-muted" style="padding: 10px 0;">Mã bài đăng</td>
+                            <td class="text-end" style="padding: 10px 0;">
+                                <strong style="color: #2d3748;">{{ post.roompostid }}</strong>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted" style="padding: 10px 0;">Tiêu đề tin</td>
+                            <td class="text-end text-truncate" style="max-width: 250px; padding: 10px 0;">
+                                <strong style="color: #2d3748;">{{ post.title }}</strong>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted" style="padding: 10px 0;">Thời gian hiển thị</td>
+                            <td class="text-end" style="padding: 10px 0;">
+                                <strong style="color: #2d3748;">{{ post.timestart|date:"d/m/Y" }}</strong>
+                                <span class="text-muted">đến</span>
+                                <strong style="color: #2d3748;">{{ post.timestop|date:"d/m/Y" }}</strong>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td colspan="2" style="border-top: 1px solid #edf2f7; padding-top: 15px;"></td>
+                        </tr>
+
+                        <tr>
+                            <td style="font-size: 16px;"><strong>Tổng tiền thanh toán</strong></td>
+                            <td class="text-end total-price" style="color: #ff642b; font-size: 20px;">
+                                <strong id="display-total">{{ post.price|floatformat:0 }}</strong><span style="font-size: 16px; margin-left: 2px;">đ</span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="card-modern">
+                    <div class="section-title">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        Phương thức thanh toán
+                    </div>
+                    {% for pt in payment_types %}
+                    <label class="payment-method {% if forloop.first %}active{% endif %}">
+                        <input type="radio" name="payment_type" value="{{ pt.paymenttypeid }}" {% if forloop.first %}checked{% endif %} class="d-none">
+                        <div class="payment-icon">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </div>
+                        <div class="payment-text">
+                            <strong>{{ pt.name }}</strong><br>
+                            <span>{{ pt.description }}</span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card-modern sticky-top" style="top: 20px;">
+                    <div class="note-label">Ghi chú giao dịch (Note)</div>
+                    <textarea name="note" rows="5" placeholder="Nhập ghi chú (ví dụ: Chuyển khoản cho tin {{ post.roompostid }})..."></textarea>
+
+                    <div class="mt-4 p-3 rounded" style="background: #fff9f0; border-left: 4px solid #ffb020;">
+                        <small class="text-muted d-block mb-1">Lưu ý:</small>
+                        <small class="d-block" style="font-size: 12px; line-height: 1.4;">
+                            Hệ thống sẽ cập nhật trạng thái tin đăng ngay khi xác nhận thanh toán thành công.
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn-pay">
+                        XÁC NHẬN & THANH TOÁN
+                    </button>
+
+                    <div class="text-center mt-3">
+                        <a href="javascript:history.back()" class="text-muted small text-decoration-none">
+                            <i class="fa-solid fa-chevron-left me-1"></i> Quay lại trang trước
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+// Logic chọn Mức độ ưu tiên (Priority) và cập nhật giá
+document.querySelectorAll(".priority-option").forEach(item => {
+    item.addEventListener("click", () => {
+        document.querySelectorAll(".priority-option").forEach(i => i.classList.remove("active"));
+        item.classList.add("active");
+
+        const radio = item.querySelector("input");
+        radio.checked = true;
+
+        // Cập nhật hiển thị tổng tiền
+        const price = radio.getAttribute("data-price");
+        const formattedPrice = new Intl.NumberFormat('vi-VN').format(price);
+        document.getElementById("display-total").innerText = formattedPrice;
+    });
+});
+
+// Logic chọn Phương thức thanh toán
+document.querySelectorAll(".payment-method").forEach(item => {
+    item.addEventListener("click", () => {
+        document.querySelectorAll(".payment-method").forEach(i => i.classList.remove("active"));
+        item.classList.add("active");
+        item.querySelector("input").checked = true;
+    });
+});
+</script>
+{% endblock %}

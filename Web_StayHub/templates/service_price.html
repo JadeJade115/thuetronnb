@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --color-vip-top: #fe0e23;  /* Đỏ - VIP Nổi bật */
+        --color-vip-1: #ea2e9d;    /* Hồng - VIP 1 */
+        --color-vip-2: #ff9800;    /* Cam - VIP 2 */
+        --color-vip-3: #1565c0;    /* Xanh dương - VIP 3 */
+        --color-normal: #055699;   /* Xanh đậm - Tin thường */
+        --stayhub-teal: #004d40;
+        --stayhub-mint: #00acc1;
+    }
+
+    .pricing-container {
+        max-width: 1300px;
+        margin: 40px auto;
+        padding: 0 15px;
+        font-family: 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .pricing-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .pricing-header h2 {
+        color: var(--stayhub-teal);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .pricing-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: #fff;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    }
+
+    /* Đổ màu header dựa trên Priority Level */
+    .bg-priority-5 { background-color: var(--color-vip-top) !important; }
+    .bg-priority-4 { background-color: var(--color-vip-1) !important; }
+    .bg-priority-3 { background-color: var(--color-vip-2) !important; }
+    .bg-priority-2 { background-color: var(--color-vip-3) !important; }
+    .bg-priority-1 { background-color: var(--color-normal) !important; }
+
+    .pricing-table th {
+        color: white;
+        padding: 25px 15px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        vertical-align: middle;
+        border: none;
+    }
+
+    .pricing-table td {
+        padding: 20px 15px;
+        text-align: center;
+        border-bottom: 1px solid #f0f0f0;
+        vertical-align: middle;
+    }
+
+    /* Cột đầu tiên (Đặc điểm) */
+    .feature-col {
+        text-align: left !important;
+        background-color: #f9f9f9;
+        font-weight: 600;
+        color: #444;
+        width: 180px;
+    }
+
+    .price-text {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #333;
+    }
+
+    .desc-text {
+        text-align: left !important;
+        font-size: 0.85rem;
+        color: #666;
+        line-height: 1.6;
+    }
+
+    .check-icon {
+        color: #4caf50;
+        font-size: 1.2rem;
+    }
+
+    .btn-register {
+        display: inline-block;
+        padding: 10px 25px;
+        color: white !important;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn-register:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        filter: brightness(1.1);
+    }
+
+    /* Hiệu ứng highlight cho gói VIP Nổi Bật */
+    .highlight-column {
+        background-color: rgba(254, 14, 35, 0.03);
+    }
+</style>
+
+<div class="pricing-container">
+    <div class="pricing-header">
+        <h2>Bảng giá tin đăng</h2>
+        <p class="text-muted">Áp dụng từ ngày 01/01/2026 cho hệ thống StayHub</p>
+    </div>
+
+    <div class="table-responsive">
+        <table class="pricing-table">
+            <thead>
+                <tr>
+                    <th style="background-color: #fff; color: #333; text-align: left;">Gói dịch vụ</th>
+                    {% for p in packets %}
+                    <th class="bg-priority-{{ p.prioritylevel }}">
+                        {{ p.packagename }}
+                        <div style="font-size: 0.7rem; margin-top: 5px;">
+                            {% if p.prioritylevel == 5 %}★★★★★{% elif p.prioritylevel == 4 %}★★★★{% elif p.prioritylevel == 3 %}★★★{% else %}★★{% endif %}
+                        </div>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="feature-col">Giá gói</td>
+                    {% for p in packets %}
+                    <td class="{% if p.prioritylevel == 5 %}highlight-column{% endif %}">
+                        <span class="price-text">{{ p.price|floatformat:0 }}đ</span>
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="feature-col">Thời hạn</td>
+                    {% for p in packets %}
+                    <td class="{% if p.prioritylevel == 5 %}highlight-column{% endif %}">{{ p.durationdays }} ngày</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="feature-col">Lượt đăng tin</td>
+                    {% for p in packets %}
+                    <td class="{% if p.prioritylevel == 5 %}highlight-column{% endif %}">{{ p.postlimit }} bài</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="feature-col">Ưu điểm nổi bật</td>
+                    {% for p in packets %}
+                    <td class="desc-text {% if p.prioritylevel == 5 %}highlight-column{% endif %}">
+                        {{ p.description|linebreaksbr }}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="feature-col">Tự động duyệt</td>
+                    {% for p in packets %}
+                    <td class="{% if p.prioritylevel == 5 %}highlight-column{% endif %}">
+                        <i class="fas fa-check-circle check-icon"></i>
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="feature-col"></td>
+                    {% for p in packets %}
+                    <td class="{% if p.prioritylevel == 5 %}highlight-column{% endif %}">
+                        <a href="{% url 'payment_checkout' p.packageid %}" class="btn-register bg-priority-{{ p.prioritylevel }}">
+                            Đăng ký ngay
+                        </a>
+                    </td>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

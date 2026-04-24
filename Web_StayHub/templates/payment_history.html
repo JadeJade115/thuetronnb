@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary: #0F4C5C;
+        --accent: #2EC4B6;
+        --bg: #F4F6F8;
+        --white: #ffffff;
+    }
+
+    body { background-color: var(--bg); }
+
+    .history-wrapper {
+        max-width: 1100px;
+        margin: 50px auto;
+        padding: 0 15px;
+    }
+
+    /* Header Section */
+    .page-header {
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .page-header i {
+        font-size: 24px;
+        color: var(--primary);
+        background: white;
+        padding: 12px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    }
+
+    .page-header h3 {
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    /* Card Container */
+    .history-card {
+        background: var(--white);
+        border-radius: 20px;
+        padding: 30px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    /* Custom Table Styling */
+    .table-modern {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 12px; /* Khoảng cách giữa các dòng */
+    }
+
+    .table-modern thead th {
+        border: none;
+        color: #6c757d;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+        padding: 10px 20px;
+    }
+
+    .table-modern tbody tr {
+        background: #fff;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .table-modern tbody tr:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+
+    .table-modern tbody td {
+        padding: 20px;
+        vertical-align: middle;
+        border-top: 1px solid #f1f3f5;
+        border-bottom: 1px solid #f1f3f5;
+        font-size: 15px;
+    }
+
+    /* Bo góc cho dòng đầu và cuối của mỗi row */
+    .table-modern tbody td:first-child { border-left: 1px solid #f1f3f5; border-radius: 12px 0 0 12px; }
+    .table-modern tbody td:last-child { border-right: 1px solid #f1f3f5; border-radius: 0 12px 12px 0; }
+
+    /* Badge Trạng thái */
+    .badge-status {
+        padding: 8px 16px;
+        border-radius: 100px;
+        font-weight: 600;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-success { background: #e6fffa; color: #047857; }
+    .status-pending { background: #fffbeb; color: #b45309; }
+    .status-failed { background: #fef2f2; color: #b91c1c; }
+
+    /* Price styling */
+    .price-text {
+        font-weight: 700;
+        color: #e63946;
+    }
+
+    .order-id {
+        font-family: 'Courier New', Courier, monospace;
+        color: var(--primary);
+        font-weight: 600;
+        background: #f1f5f9;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .table-responsive-wrapper { overflow-x: auto; }
+        .table-modern { min-width: 800px; }
+    }
+</style>
+
+<div class="history-wrapper">
+    <div class="page-header">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <h3>Lịch sử mua gói tin</h3>
+    </div>
+
+    <div class="history-card">
+        <div class="table-responsive-wrapper">
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>Mã GD</th>
+                        <th>Ngày thanh toán</th>
+                        <th>Gói dịch vụ</th>
+                        <th class="text-end">Số tiền</th>
+                        <th>Phương thức thanh toán</th>
+                        <th class="text-center">Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in history %}
+                    <tr>
+                        <td><span class="order-id">{{ item.paymentid|cut:" " }}</span></td>
+                        <td class="text-muted">{{ item.paymentdate|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <strong>{{ item.userpacketid.packageid.packagename }}</strong>
+                        </td>
+                        <td class="text-end price-text">
+                            {{ item.amount|floatformat:0 }} đ
+                        </td>
+                        <td>
+                            <i class="fa-solid fa-building-columns text-muted me-1"></i>
+                            {{ item.paymenttypeid.name }}
+                        </td>
+                        <td class="text-center">
+                            {% if item.status == 1 %}
+                                <span class="badge-status status-success">
+                                    <i class="fa-solid fa-circle-check"></i> Thành công
+                                </span>
+                            {% elif item.status == 0 %}
+                                <span class="badge-status status-pending">
+                                    <i class="fa-solid fa-spinner fa-spin"></i> Chờ duyệt
+                                </span>
+                            {% else %}
+                                <span class="badge-status status-failed">
+                                    <i class="fa-solid fa-circle-xmark"></i> Thất bại
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            Bạn chưa thực hiện giao dịch nào.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

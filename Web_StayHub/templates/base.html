@@ -1,0 +1,424 @@
+    {% load static %}
+    <!DOCTYPE html>
+    <html lang="vi">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>StayHub - Kênh thông tin phòng trọ số 1 Việt Nam</title>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        <style>
+/* Container và Trigger */
+.user-dropdown { position: relative; }
+.user-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px;
+    border-radius: 25px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.user-trigger:hover { border-color: #00cba9; background: #f9f9f9; }
+
+.user-avatar-img {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #00cba9; /* Viền màu Mint */
+}
+
+.user-name-text {
+    font-weight: 600;
+    color: #003366; /* Màu Navy */
+    font-size: 14px;
+}
+
+/* Dropdown Menu */
+.user-dropdown-menu {
+    position: absolute;
+    top: 130%;
+    right: 0;
+    width: 250px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    list-style: none;
+    padding: 8px 0;
+    display: none;
+    z-index: 9999;
+}
+
+.user-dropdown-menu.show { display: block; animation: fadeIn 0.2s ease-out; }
+
+.user-info-header {
+    padding: 12px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    background: #f8fbfb;
+    border-radius: 12px 12px 0 0;
+}
+
+.user-info-header .name { font-weight: 700; color: #003366; margin: 0; font-size: 15px; }
+.user-info-header .balance { font-size: 13px; color: #666; margin-top: 4px; }
+.user-info-header .balance span { color: #00cba9; font-weight: 700; }
+
+/* Menu Items */
+.user-dropdown-menu li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px;
+    color: #444;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.user-dropdown-menu li a i {
+    width: 18px;
+    text-align: center;
+    color: #003366; /* Đồng bộ màu Navy */
+    font-size: 16px;
+}
+
+.user-dropdown-menu li a:hover {
+    background-color: #f0fdfa; /* Màu nền Mint nhạt */
+    color: #00cba9;
+}
+
+.user-dropdown-menu .divider {
+    height: 1px;
+    background: #eee;
+    margin: 8px 0;
+}
+
+.logout-link:hover { color: #dc3545 !important; background-color: #fff5f5 !important; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+        </style>
+    </head>
+    <body>
+        <header class="stayhub-header">
+            <div class="header-top">
+                <div class="container flex-between">
+                    <a href="/" class="logo">Stay<span>Hub</span></a>
+
+                    <div class="search-wrapper">
+                        <form action="{% url 'home' %}" method="GET" class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Tìm theo khu vực, mô tả..." autocomplete="off">
+                            <button type="submit" style="display: none;"></button>
+                        </form>
+                        <button class="btn-filter-pill" id="openFilterBtn"><i class="fas fa-sliders"></i> Bộ lọc</button>
+                    </div>
+
+                    <div class="header-actions">
+                        <a href="{% url 'saved_posts' %}" class="action-link">
+                            <i class="far fa-heart"></i> Tin đã lưu
+                        </a>
+
+                        {% if request.session.user_id %}
+                        <a href="{% url 'management_posts' %}" class="action-link manage-link">
+                            <i class=""></i> Quản lý tin
+                        </a>
+
+                        <div class="user-dropdown">
+        <div class="user-trigger" id="userMenuBtn">
+            <div class="avatar-wrapper">
+                <img src="{% static 'images/default-avatar.png' %}" alt="Avatar" class="user-avatar-img">
+            </div>
+            <span class="user-name-text">{{ request.session.full_name }}</span>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+
+        <ul class="user-dropdown-menu" id="userDropdownMenu">
+            <li class="user-info-header">
+                <p class="name">{{ request.session.full_name }}</p>
+            </li>
+            <li><a href="{% url 'user_profile' %}"><i class="fas fa-user-edit"></i> Thông tin cá nhân</a></li>
+            <li><a href="{% url 'view_history' %}"><i class="fas fa-history"></i> Lịch sử xem tin</a></li>
+            <li><a href="{% url 'saved_posts' %}"><i class="far fa-heart"></i> Tin đăng đã lưu</a></li>
+            <li><a href="{% url 'payment_history' %}"><i class="fas fa-exchange-alt"></i> Lịch sử giao dịch</a></li>
+            <li><a href="{% url 'my_packages' %}"><i class="fas fa-box-open"></i> Gói tin của tôi</a></li>
+
+            <li class="divider"></li>
+            <li><a href="{% url 'management_posts' %}"><i class="fas fa-tasks"></i> Quản lý tin đăng</a></li>
+            <li><a href="{% url 'logout' %}" class="logout-link"><i class="fas fa-sign-out-alt"></i> Thoát</a></li>
+        </ul>
+    </div>
+                    {% else %}
+                            <a href="{% url 'register' %}" class="action-link">
+                                <i class="fas fa-user-plus"></i> Đăng ký
+                            </a>
+                            <a href="{% url 'login' %}" class="action-link">
+                                <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                            </a>
+                        {% endif %}
+
+                    <a href="{% url 'post_room' %}" class="btn-post-orange">
+                        <i class="fas fa-pen-square"></i> Đăng tin
+                    </a>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="header-bottom">
+                <div class="container">
+                    <ul class="nav-categories">
+                        <li><a href="/" class="{% if not current_cate_id %}active{% endif %}">Trang chủ</a></li>
+                        <li><a href="{% url 'category_filter' 'CAT0000001' %}" class="{% if current_cate_id == 'CAT0000001' %}active{% endif %}">Phòng trọ</a></li>
+                        <li><a href="{% url 'category_filter' 'CAT0000004' %}" class="{% if current_cate_id == 'CAT0000004' %}active{% endif %}">Nhà nguyên căn</a></li>
+                        <li><a href="{% url 'category_filter' 'CAT0000002' %}" class="{% if current_cate_id == 'CAT0000002' %}active{% endif %}">Căn hộ chung cư</a></li>
+                        <li><a href="{% url 'category_filter' 'CAT0000003' %}" class="{% if current_cate_id == 'CAT0000003' %}active{% endif %}">Căn hộ mini</a></li>
+                        <li><a href="{% url 'category_filter' 'CAT0000005' %}" class="{% if current_cate_id == 'CAT0000005' %}active{% endif %}">Ở ghép</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="{% url 'service_price' %}" class="{% if request.resolver_match.url_name == 'service_price' %}active{% endif %}">Bảng giá dịch vụ</a></li>                    </ul>
+                </div>
+            </nav>
+        </header>
+
+        <main class="stayhub-main-container">
+
+            {% if messages %}
+        <div style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+            {% for message in messages %}
+                <div style="padding: 15px 25px; margin-bottom: 10px; border-radius: 4px; color: white;
+                    background-color: {% if message.tags == 'success' %}#28a745{% else %}#dc3545{% endif %}; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        <script>
+            // Tự động ẩn thông báo sau 3 giây
+            setTimeout(function() {
+                const msgs = document.querySelectorAll('[style*="position: fixed"]');
+                msgs.forEach(m => m.style.display = 'none');
+            }, 3000);
+        </script>
+    {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="stayhub-footer">
+            <div class="footer-top">
+                <div class="container footer-grid">
+                    <div>
+                        <a class="footer-logo" href="/">Stay<span>Hub</span></a>
+                        <p class="footer-desc">Kênh thông tin phòng trọ, cho thuê nhà trọ uy tín hàng đầu Việt Nam.</p>
+                        <div class="footer-social">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-youtube"></i></a>
+                            <a href="#"><i class="fab fa-tiktok"></i></a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4>Danh mục</h4>
+                        <ul>
+                            <li><a href="#">Phòng trọ</a></li>
+                            <li><a href="#">Nhà nguyên căn</a></li>
+                            <li><a href="#">Căn hộ</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Hỗ trợ</h4>
+                        <ul>
+                            <li><a href="#">Liên hệ</a></li>
+                            <li><a href="#">Chính sách</a></li>
+                            <li><a href="#">FAQs</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Tải ứng dụng</h4>
+                        <a href="#"><img src="https://via.placeholder.com/120x36/003366/fff?text=Google+Play" alt="Google Play"></a><br>
+                        <a href="#"><img src="https://via.placeholder.com/120x36/00cba9/fff?text=App+Store" alt="App Store"></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="container">
+                    <span>Copyright &copy; 2026 StayHub.vn</span>
+                    <span>Hotline: 0999 999 999</span>
+                </div>
+            </div>
+        </footer>
+
+        <div id="filterModal" class="modal">
+    <div class="modal-content filter-modal-custom">
+        <div class="modal-header">
+            <h3>Bộ lọc tìm kiếm</h3>
+            <span class="close-modal">&times;</span>
+        </div>
+        <form action="{% url 'home' %}" method="GET" id="advancedFilterForm">
+            <div class="filter-section">
+    <h4><i class="fas fa-th-large"></i> Loại chuyên mục</h4>
+    <div class="category-pills">
+        {% for cat in categories %}
+        <div class="pill {% if forloop.first %}active{% endif %}"
+             onclick="selectCategoryModal(this, '{{ cat.CategoryID }}')">
+            {{ cat.Name }}
+        </div>
+        {% endfor %}
+    </div>
+    <input type="hidden" name="category" id="selected_category_modal" value="{{ current_cate_id|default:'' }}">
+</div>
+
+            <div class="filter-section">
+                <h4><i class="fas fa-map-marker-alt"></i> Khu vực</h4>
+                <div class="location-grid-triple">
+                    <select id="province" name="city"><option value="">Chọn Tỉnh/Thành</option></select>
+                    <select id="district" name="district"><option value="">Chọn Quận/Huyện</option></select>
+                    <select id="ward" name="ward"><option value="">Chọn Phường/Xã</option></select>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h4><i class="fas fa-tag"></i> Khoảng giá</h4>
+                <div class="pill-grid">
+                    <label class="pill-item"><input type="radio" name="price" value="0-2"><span>Dưới 2 triệu</span></label>
+                    <label class="pill-item"><input type="radio" name="price" value="2-5"><span>2 - 5 triệu</span></label>
+                    <label class="pill-item"><input type="radio" name="price" value="5-10"><span>5 - 10 triệu</span></label>
+                    <label class="pill-item"><input type="radio" name="price" value="10-100"><span>Trên 10 triệu</span></label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h4><i class="fas fa-vector-square"></i> Diện tích</h4>
+                <div class="pill-grid">
+                    <label class="pill-item"><input type="radio" name="area" value="0-20"><span>Dưới 20 m²</span></label>
+                    <label class="pill-item"><input type="radio" name="area" value="20-30"><span>20 - 30 m²</span></label>
+                    <label class="pill-item"><input type="radio" name="area" value="30-50"><span>30 - 50 m²</span></label>
+                    <label class="pill-item"><input type="radio" name="area" value="50-500"><span>Trên 50 m²</span></label>
+                </div>
+            </div>
+
+            <div class="filter-footer">
+                <button type="reset" class="btn-reset">Xóa lọc</button>
+                <button type="submit" class="btn-apply-filter">Áp dụng</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+        <script>
+    // --- 1. Xử lý Đóng/Mở Modal ---
+    const modal = document.getElementById("filterModal");
+    const btn = document.getElementById("openFilterBtn");
+    const span = document.querySelector(".close-modal");
+
+    if (btn) btn.onclick = () => modal.style.display = "block";
+    if (span) span.onclick = () => modal.style.display = "none";
+    window.onclick = (e) => {
+        if (e.target == modal) modal.style.display = "none";
+    }
+
+    // --- 2. Xử lý chọn Chuyên mục (Pills) ---
+    // --- 2. Xử lý chọn Chuyên mục (Pills) ---
+function selectCategoryModal(element, catId) {
+    // Xóa active ở tất cả các pill trong modal
+    const modalPills = element.parentElement.querySelectorAll('.pill');
+    modalPills.forEach(p => p.classList.remove('active'));
+
+    // Thêm active cho pill vừa chọn
+    element.classList.add('active');
+
+    // Gán giá trị vào input hidden để khi SUBMIT form nó mang theo ID này
+    const hiddenInput = document.getElementById('selected_category_modal');
+    if (hiddenInput) {
+        hiddenInput.value = catId.trim();
+    }
+
+    // Luôn trim() để sạch dữ liệu khi gửi về Django
+    const cleanId = catId.trim();
+    document.getElementById('selected_category_modal').value = cleanId;
+
+    // Debug thử xem ID lấy được đã đúng chưa
+    console.log("Selected Category ID:", cleanId);
+}
+
+    // --- 3. Xử lý Nút Xóa lọc (Reset) ---
+    const filterForm = document.getElementById("advancedFilterForm");
+    filterForm.addEventListener("reset", function() {
+        // Đưa các thẻ Pill về trạng thái mặc định (chọn thẻ đầu tiên)
+        const allPills = document.querySelectorAll('.category-pills .pill');
+        allPills.forEach((p, index) => {
+            if (index === 0) {
+                p.classList.add('active');
+                // Gán lại giá trị mặc định cho hidden input (giả sử là thẻ đầu tiên)
+                const firstCatId = p.getAttribute('onclick').match(/'([^']+)'/)[1];
+                document.getElementById('selected_category_modal').value = firstCatId;
+            } else {
+                p.classList.remove('active');
+            }
+        });
+
+        // Xóa các option trong Quận/Huyện và Phường/Xã (trừ option mặc định)
+        document.getElementById("district").innerHTML = '<option value="">Chọn Quận/Huyện</option>';
+        document.getElementById("ward").innerHTML = '<option value="">Chọn Phường/Xã</option>';
+    });
+
+    // --- 4. Xử lý API Địa chính (Tỉnh -> Quận -> Phường) ---
+    const host = "https://provinces.open-api.vn/api/";
+
+    // Load Tỉnh/Thành
+    fetch(host + "?p=1").then(res => res.json()).then(data => {
+        let pSelect = document.getElementById("province");
+        data.forEach(p => {
+            pSelect.innerHTML += `<option value="${p.name}" data-id="${p.code}">${p.name}</option>`;
+        });
+    });
+
+    // Load Quận/Huyện khi chọn Tỉnh
+    document.getElementById("province").addEventListener("change", function() {
+        let pCode = this.options[this.selectedIndex].getAttribute("data-id");
+        let dSelect = document.getElementById("district");
+        let wSelect = document.getElementById("ward");
+
+        dSelect.innerHTML = '<option value="">Chọn Quận/Huyện</option>';
+        wSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>';
+
+        if (pCode) {
+            fetch(host + "p/" + pCode + "?depth=2").then(res => res.json()).then(data => {
+                data.districts.forEach(d => {
+                    dSelect.innerHTML += `<option value="${d.name}" data-id="${d.code}">${d.name}</option>`;
+                });
+            });
+        }
+    });
+
+    // Load Phường/Xã khi chọn Quận
+    document.getElementById("district").addEventListener("change", function() {
+        let dCode = this.options[this.selectedIndex].getAttribute("data-id");
+        let wSelect = document.getElementById("ward");
+
+        wSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>';
+
+        if (dCode) {
+            fetch(host + "d/" + dCode + "?depth=2").then(res => res.json()).then(data => {
+                data.wards.forEach(w => {
+                    wSelect.innerHTML += `<option value="${w.name}">${w.name}</option>`;
+                });
+            });
+        }
+    });
+
+    document.getElementById('userMenuBtn').addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('userDropdownMenu').classList.toggle('show');
+});
+
+// Click ra ngoài để đóng menu
+window.addEventListener('click', function() {
+    document.getElementById('userDropdownMenu').classList.remove('show');
+});
+
+</script>
+    </body>
+    </html>

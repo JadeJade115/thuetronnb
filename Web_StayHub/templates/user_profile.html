@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .profile-wrapper {
+        display: flex;
+        gap: 30px;
+        padding: 40px 0;
+        background-color: #f8f9fa;
+        min-height: 85vh;
+    }
+
+    /* Sidebar */
+    .profile-sidebar {
+        width: 300px;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+    }
+
+    .user-info-section {
+        padding: 25px 20px;
+        text-align: center;
+        border-bottom: 1px solid #eee;
+        background: linear-gradient(to bottom, #f0fdfa, #ffffff);
+    }
+
+    .avatar-circle {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        border: 3px solid #00cba9; /* Mint Color */
+        margin: 0 auto 12px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .user-info-section h4 {
+        color: #003366; /* Navy Color */
+        margin: 0;
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .user-info-section .user-role {
+        display: inline-block;
+        background: #e0f7f4;
+        color: #00cba9;
+        font-size: 11px;
+        padding: 2px 10px;
+        border-radius: 10px;
+        font-weight: 600;
+        margin-top: 5px;
+    }
+
+    /* Navigation */
+    .sidebar-menu { padding: 15px 0; }
+    .menu-link {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 25px;
+        color: #444;
+        text-decoration: none;
+        font-size: 15px;
+        transition: 0.3s;
+        border-left: 4px solid transparent;
+    }
+    .menu-link i { width: 20px; font-size: 17px; color: #003366; }
+    .menu-link:hover, .menu-link.active {
+        background-color: #f0fdfa;
+        color: #00cba9;
+        border-left-color: #00cba9;
+    }
+    .logout-btn:hover { background-color: #fff5f5; color: #dc3545; border-left-color: #dc3545; }
+
+    /* Main Content */
+    .profile-main-content { flex: 1; }
+    .card-panel {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 35px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-panel h2 { color: #003366; font-weight: 700; margin-bottom: 30px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group { margin-bottom: 20px; }
+    .form-group.full-width { grid-column: span 2; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 8px; color: #555; font-size: 14px; }
+
+    .form-group input, .form-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #fcfcfc;
+    }
+
+    .form-group input:focus { border-color: #00cba9; outline: none; background-color: #fff; }
+    .readonly-field { background-color: #f0f0f0 !important; cursor: not-allowed; }
+
+    .btn-update {
+        background-color: #003366;
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 10px;
+    }
+    .btn-update:hover { background-color: #00cba9; transform: translateY(-2px); }
+</style>
+
+<div class="profile-wrapper container">
+    <aside class="profile-sidebar">
+        <div class="user-info-section">
+            {% if user_obj.avatar %}
+                <img src="{{ user_obj.avatar }}" alt="Avatar" class="avatar-circle">
+            {% else %}
+                <img src="{% static 'images/default-avatar.png' %}" alt="Avatar" class="avatar-circle">
+            {% endif %}
+            <h4>{{ user_obj.fullname }}</h4>
+            <span class="user-role">{{ user_obj.role }}</span><br>
+            <small style="color: #999;">ID: {{ user_obj.userid }}</small>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="{% url 'user_profile' %}" class="menu-link {% if request.resolver_match.url_name == 'user_profile' %}active{% endif %}">
+                <i class="fas fa-user-circle"></i> Thông tin cá nhân
+            </a>
+            <a href="{% url 'view_history' %}" class="menu-link {% if request.resolver_match.url_name == 'view_history' %}active{% endif %}">
+                <i class="fas fa-history"></i> Lịch sử xem tin
+            </a>
+            <a href="{% url 'saved_posts' %}" class="menu-link"><i class="fas fa-heart"></i> Tin đăng đã lưu</a>
+            <a href="{% url 'transaction_history' %}" class="menu-link"><i class="fas fa-file-invoice-dollar"></i> Lịch sử giao dịch</a>
+            <a href="{% url 'my_packages' %}" class="menu-link"><i class="fas fa-layer-group"></i> Gói tin của tôi</a>
+            <div style="height: 1px; background: #eee; margin: 10px 0;"></div>
+            <a href="{% url 'logout' %}" class="menu-link logout-btn"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+        </nav>
+    </aside>
+
+    <main class="profile-main-content">
+        <div class="card-panel">
+            <h2>Hồ sơ của tôi</h2>
+
+            <form action="{% url 'user_profile' %}" method="POST" class="edit-form">
+                {% csrf_token %}
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tên đăng nhập</label>
+                        <input type="text" value="{{ user_obj.username }}" class="readonly-field" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" value="{{ user_obj.email }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Họ và tên</label>
+                        <input type="text" name="fullname" value="{{ user_obj.fullname }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Số điện thoại</label>
+                        <input type="text" name="phone" value="{{ user_obj.phone }}">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Địa chỉ</label>
+                        <textarea name="address" rows="3">{{ user_obj.address|default_if_none:"" }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ngày tham gia</label>
+                        <input type="text" value="{{ user_obj.createat|date:'d/m/Y' }}" class="readonly-field" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Trạng thái tài khoản</label>
+                        <input type="text" value="{% if user_obj.status == 1 %}Đang hoạt động{% else %}Bị khóa{% endif %}" class="readonly-field" readonly>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-update">CẬP NHẬT THÔNG TIN</button>
+            </form>
+        </div>
+    </main>
+</div>
+{% endblock %}

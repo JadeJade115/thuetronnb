@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="management-page">
+    <div class="container">
+
+        <div class="management-header bg-transparent border-0 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="fw-bold text-dark mb-1" style="font-weight: 700; color: #0F4C5C;">Gói tin của tôi</h3>
+                    <p class="text-muted mb-0" style="font-size: 14px;">Quản lý lưu lượng và thời hạn các dịch vụ đang sử dụng.</p>
+                </div>
+                <a href="{% url 'service_price' %}" class="btn-orange shadow-sm">
+                    <i class="fas fa-shopping-cart mr-1"></i> Mua thêm gói
+                </a>
+            </div>
+        </div>
+
+        <div class="management-tabs shadow-sm">
+            <a href="?tab=active" class="tab-item {% if current_tab == 'active' or not current_tab %}active{% endif %}">
+                ĐANG HOẠT ĐỘNG ({{ active_count|default:0 }})
+            </a>
+            <a href="?tab=expired" class="tab-item {% if current_tab == 'expired' %}active{% endif %}">
+                ĐÃ HẾT HẠN ({{ expired_count|default:0 }})
+            </a>
+            <a href="?tab=history" class="tab-item {% if current_tab == 'history' %}active{% endif %}">
+                LỊCH SỬ MUA ({{ history_count|default:0 }})
+            </a>
+        </div>
+
+        <div class="management-content">
+            {% if user_packets %}
+                <div class="package-list">
+                    {% for item in user_packets %}
+                    <div class="package-item">
+                        <div class="package-icon">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+
+                        <div class="package-info">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h4 class="mb-1">{{ item.pack_name }}</h4>
+                                    <small class="text-muted">Mã đơn: #{{ item.userpacketid }}</small>
+                                </div>
+                                {% if item.status == 1 %}
+                                    <span class="status-badge status-active">Đang hoạt động</span>
+                                {% else %}
+                                    <span class="status-badge status-expired">Hết hiệu lực</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="info-meta mt-3">
+                                <span>
+                                    <i class="fas fa-chart-pie"></i>
+                                    Còn lại: <strong style="color: #ff642b;">{{ item.remainingpost }} tin</strong>
+                                </span>
+                                <span>
+                                    <i class="far fa-calendar-check"></i>
+                                    Bắt đầu: {{ item.startdate|date:"d/m/Y" }}
+                                </span>
+                                <span>
+                                    <i class="far fa-clock"></i>
+                                    Hết hạn: <strong class="text-danger">{{ item.enddate|date:"d/m/Y" }}</strong>
+                                </span>
+                            </div>
+
+                            <div class="d-flex align-items-center mt-3 pt-3 border-top">
+                                <div class="progress mr-3" style="width: 150px; height: 6px; border-radius: 10px;">
+                                    <div class="progress-bar" style="width: 70%; background-color: #2EC4B6;"></div>
+                                </div>
+                                <small class="text-muted">Độ khả dụng cao</small>
+                                <a href="{% url 'service_price' %}" class="ml-auto gia-han-link">Gia hạn gói <i class="fas fa-chevron-right ml-1"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state shadow-sm border">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4076/4076432.png" alt="Empty" style="width: 100px; opacity: 0.4; margin-bottom: 20px;">
+                    <h3 style="font-weight: 600; color: #333;">Không có dữ liệu</h3>
+                    <p class="text-muted px-5">Bạn chưa có gói tin nào trong mục này. Hãy khám phá các gói dịch vụ ưu đãi của StayHub để bắt đầu đăng tin ngay nhé!</p>
+                    <a href="{% url 'service_price' %}" class="btn-orange mt-2">Xem bảng giá dịch vụ</a>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .management-page { background: #f8f9fa; padding: 40px 0 80px; min-height: 85vh; }
+
+    /* Tabs gạch chân */
+    .management-tabs {
+        display: flex;
+        background: white;
+        border-bottom: 1px solid #eee;
+        margin-bottom: 30px;
+        overflow-x: auto;
+        border-radius: 8px;
+    }
+    .tab-item {
+        padding: 18px 28px;
+        font-weight: 700;
+        color: #777;
+        text-decoration: none !important;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s ease;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .tab-item:hover { color: #ff642b; }
+    .tab-item.active { color: #ff642b; border-bottom: 3px solid #ff642b; background: rgba(255, 100, 43, 0.02); }
+
+    /* Card gói tin */
+    .package-item {
+        background: white;
+        padding: 24px;
+        border-radius: 15px;
+        display: flex;
+        gap: 25px;
+        border: 1px solid #edf2f7;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+    }
+    .package-item:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+
+    .package-icon {
+        width: 64px; height: 64px; background: #f0fdfa; color: #2ec4b6;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 14px; font-size: 26px; flex-shrink: 0;
+    }
+
+    .package-info { flex-grow: 1; }
+    .package-info h4 { margin: 0; color: #0F4C5C; font-weight: 700; font-size: 19px; }
+
+    .info-meta { display: flex; gap: 25px; flex-wrap: wrap; }
+    .info-meta span { font-size: 14px; color: #4a5568; display: flex; align-items: center; gap: 8px; }
+    .info-meta i { color: #a0aec0; font-size: 16px; }
+
+    .status-badge { padding: 5px 14px; border-radius: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .status-active { background: #e6fffa; color: #38b2ac; border: 1px solid #b2f5ea; }
+    .status-expired { background: #fff5f5; color: #e53e3e; border: 1px solid #fed7d7; }
+
+    .btn-orange {
+        background: #ff642b; color: white; padding: 11px 26px;
+        border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+        cursor: pointer; text-decoration: none !important; display: inline-block;
+        transition: 0.3s;
+    }
+    .btn-orange:hover { background: #e55a26; color: white; transform: scale(1.05); }
+
+    .gia-han-link { color: #ff642b; font-weight: 700; font-size: 14px; text-decoration: none !important; }
+    .gia-han-link:hover { color: #e55a26; text-decoration: underline !important; }
+
+    .empty-state { text-align: center; padding: 100px 40px; background: white; border-radius: 15px; }
+</style>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .management-page {
+        background: #f8f9fa;
+        padding: 20px 0 60px;
+    }
+
+    /* Header quản lý */
+    .management-header {
+        background: white;
+        padding: 20px 0;
+        border-bottom: 1px solid #eee;
+        margin-bottom: 20px;
+    }
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .user-info img {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #f0f0f0;
+    }
+    .user-info div strong {
+        font-size: 16px;
+        color: #222;
+    }
+    .balance {
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+    }
+
+    /* Tabs */
+    .management-tabs {
+        display: flex;
+        background: white;
+        border-bottom: 1px solid #eee;
+        margin-bottom: 30px;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    .tab-item {
+        padding: 16px 24px;
+        font-weight: 500;
+        color: #555;
+        text-decoration: none;
+        border-bottom: 3px solid transparent;
+        transition: all 0.2s;
+    }
+    .tab-item:hover {
+        color: #333;
+    }
+    .tab-item.active {
+        color: #000;
+        border-bottom: 3px solid #f60;
+        font-weight: 600;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 100px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .empty-state img {
+        width: 160px;
+        margin-bottom: 20px;
+        opacity: 0.85;
+    }
+    .empty-state h3 {
+        font-size: 20px;
+        color: #333;
+        margin-bottom: 8px;
+    }
+    .empty-state p {
+        color: #666;
+        margin-bottom: 30px;
+    }
+    .btn-orange {
+        background: #ff642b;
+        color: white;
+        padding: 12px 32px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+</style>
+
+<div class="management-page">
+    <div class="container">
+
+        <!-- Header: Avatar + Tên người dùng + Số dư -->
+        <div class="management-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+
+                <!-- Avatar và Tên người dùng (Lấy từ session) -->
+                <div class="user-info">
+                    {% if request.session.user_id %}
+                        <img src="{{ request.session.user_avatar|default:'https://i.pravatar.cc/48?u='|add:request.session.user_id }}"
+                             alt="Avatar">
+                        <div>
+                            <strong>{{ request.session.user_name|default:'Người dùng' }}</strong><br>
+                        </div>
+                    {% else %}
+                        <img src="https://i.pravatar.cc/48?u=guest" alt="Avatar">
+                        <div>
+                            <strong>Khách</strong>
+                        </div>
+                    {% endif %}
+                </div>
+
+
+            </div>
+        </div>
+
+        <!-- Tabs quản lý -->
+        <div class="management-tabs">
+            <a href="?tab=displaying" class="tab-item {% if current_tab == 'displaying' or not current_tab %}active{% endif %}">
+                ĐANG HIỂN THỊ ({{ displaying_count|default:0 }})
+            </a>
+            <a href="?tab=expired" class="tab-item {% if current_tab == 'expired' %}active{% endif %}">
+                HẾT HẠN ({{ expired_count|default:0 }})
+            </a>
+            <a href="?tab=rejected" class="tab-item {% if current_tab == 'rejected' %}active{% endif %}">
+                BỊ TỪ CHỐI ({{ rejected_count|default:0 }})
+            </a>
+            <a href="?tab=pending" class="tab-item {% if current_tab == 'pending' %}active{% endif %}">
+                CẦN THANH TOÁN ({{ pending_count|default:0 }})
+            </a>
+            <a href="?tab=waiting" class="tab-item {% if current_tab == 'waiting' %}active{% endif %}">
+                CHỜ DUYỆT ({{ waiting_count|default:0 }})
+            </a>
+        </div>
+
+        <!-- Nội dung chính -->
+        <div class="management-content">
+            {% if posts %}
+                <div class="posts-list" style="display: flex; flex-direction: column; gap: 15px;">
+    {% for post in posts %}
+    <div class="post-item" style="background: white; padding: 15px; border-radius: 12px; display: flex; gap: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: relative;">
+
+        <div class="post-img" style="width: 140px; height: 140px; flex-shrink: 0; position: relative;">
+            {% if post.priorityid.priorityid == 'P03' %}
+                <span style="position: absolute; top: 5px; left: 5px; background: #e63946; color: white; font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 800; z-index: 1;">VIP ĐẶC BIỆT</span>
+            {% elif post.priorityid.priorityid == 'P02' %}
+                <span style="position: absolute; top: 5px; left: 5px; background: #ff9f1c; color: white; font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 800; z-index: 1;">VIP</span>
+            {% endif %}
+
+            {% with first_image=post.roomid.images_set.all.0 %}
+                {% if first_image %}
+                    <img src="{{ first_image.imageurl.url }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                {% else %}
+                    <div style="width: 100%; height: 100%; background: #f1f5f9; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; color: #94a3b8; font-size: 12px;">
+                        <i class="fa-solid fa-image" style="font-size: 24px; margin-bottom: 5px;"></i>
+                        <span>Không có ảnh</span>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <div class="post-info" style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <h4 style="margin: 0 0 8px; color: #1a202c; font-size: 18px; font-weight: 700;">{{ post.title }}</h4>
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 8px;">
+                    <span style="color: #ff642b; font-weight: 800; font-size: 17px;">{{ post.price|floatformat:0 }} đ/tháng</span>
+                    <span style="font-size: 13px; color: #64748b; background: #f1f5f9; padding: 2px 8px; border-radius: 4px;">{{ post.roomid.area }} m²</span>
+                </div>
+                <p style="font-size: 13px; color: #64748b; margin: 0;">
+                    <i class="fa-solid fa-location-dot" style="margin-right: 4px;"></i>
+                    {{ post.roomid.ward }}, {{ post.roomid.district }}, {{ post.roomid.city }}
+                </p>
+                <p style="font-size: 12px; color: #94a3b8; margin-top: 5px;">
+                    Mã tin: <strong>{{ post.roompostid }}</strong> | Ngày đăng: {{ post.timestart|date:"d/m/Y" }}
+                </p>
+            </div>
+
+            <div style="margin-top: 15px; display: flex; gap: 12px; align-items: center;">
+                {% if current_tab == 'pending' %}
+                    <a href="{% url 'room_post_payment' post.roompostid %}"
+                       style="background: #ff642b; color: white; padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; text-decoration: none; transition: 0.3s;">
+                       <i class="fa-solid fa-credit-card" style="margin-right: 6px;"></i>Thanh toán ngay
+                    </a>
+                {% endif %}
+
+                <a href="{% url 'room_post_detail' post.roompostid %}"
+                   style="text-decoration: none; color: #3b82f6; font-size: 14px; font-weight: 600; border: 1px solid #3b82f6; padding: 7px 18px; border-radius: 8px; transition: 0.2s;">
+                   Xem chi tiết
+                </a>
+
+                <span style="margin-left: auto; font-size: 12px; color: #94a3b8;">
+                    <i class="fa-solid fa-eye" style="margin-right: 4px;"></i>{{ post.views|default:0 }} lượt xem
+                </span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+            {% else %}
+                <div class="empty-state">
+                    <img src="https://i.imgur.com/5z5z5z5.png" alt="No posts" onerror="this.src='https://via.placeholder.com/180x160?text=UFO';">
+                    <h3>Không tìm thấy tin đăng</h3>
+                    <p>Bạn hiện tại không có tin đăng nào cho trạng thái này.</p>
+                    <button onclick="window.location.href='{% url 'post_room' %}'" class="btn-orange">Đăng tin</button>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

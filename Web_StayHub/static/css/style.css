@@ -1,0 +1,820 @@
+:root {
+    --primary: #14345c;      /* Navy Blue - Đậm & sâu hơn */
+    --accent: #23d6bc;       /* Mint xanh hơn */
+    --accent-hover: #16baa1;
+    --text-red: #c1292e;     /* Đỏ tươi - tạo điểm nhấn */
+    --bg-body: #f7fafc;      /* Nền sáng nhẹ */
+    --surface: #ffffff;
+    --text-main: #222b36;
+    --text-muted: #6e778a;
+    --border: #e4ecf2;
+    --shadow: 0 2px 12px rgba(20,52,92,0.05);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(--text-main); line-height: 1.6; }
+.container {
+    max-width: 1400px; /* Tăng độ rộng tối đa để Header có thêm không gian thở */
+    margin: 0 auto;
+    padding: 0 18px;
+}
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+
+.stayhub-header { background: var(--surface); box-shadow: var(--shadow); position: sticky; top: 0; z-index: 1000; }
+.header-top { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.logo { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--primary); letter-spacing: 1px; text-decoration: none;}
+.logo span { color: var(--accent); }
+
+.search-wrapper { display: flex; align-items: center; gap: 14px; }
+.search-bar {
+    background: #eef5fa;
+    border-radius: 36px; padding: 9px 22px;
+    display: flex; align-items: center; width: 370px;
+    box-shadow: 0 2px 8px rgb(20 52 92 / 3%);
+}
+.search-bar input {
+    background: transparent; border: none; outline: none; flex: 1;
+    margin-left: 10px; font-size: 15px;
+    color: var(--text-main);
+}
+.btn-filter-pill {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 8px 18px; border-radius: 36px; cursor: pointer; font-weight: 600;
+    font-size: 13px; color: var(--primary); transition: background .18s;
+}
+.btn-filter-pill:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.auth-buttons a.btn-post-mint {
+    background: var(--accent); color: #fff; padding: 10px 18px;
+    border-radius: 8px; text-decoration: none; font-weight: 600;
+    font-size: 14px; transition: background .18s;
+    box-shadow: 0 2px 8px var(--accent-hover);
+}
+.auth-buttons .btn-post-mint:hover { background: var(--accent-hover); }
+
+.header-bottom { background: #fff; }
+.nav-categories { list-style: none; display: flex; justify-content: center; gap: 18px; padding: 10px 0; }
+.nav-categories a {
+    text-decoration: none; color: var(--text-muted); font-size: 13px;
+    font-weight: 600; text-transform: uppercase; padding: 2px 0;
+    border-bottom: 2px solid transparent; transition: border-color .18s, color .18s;
+}
+.nav-categories a:hover, .nav-categories a.active {
+    color: var(--primary); border-bottom: 2px solid var(--primary);
+}
+
+.stayhub-main-container { padding: 32px 0; }
+.main-layout-grid {
+    display: grid;
+    grid-template-columns: 180px 2fr 260px;  /* giữ layout trên desktop sẽ rất rộng */
+    gap: 30px;
+    align-items: start;
+}
+
+
+
+.header-actions {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+}
+
+.action-link {
+    display: flex;
+    align-items: center;
+    color: #222b36;
+    font-size: 15px;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 18px;
+    padding: 7px 14px;
+    transition: background .18s, color .18s;
+    background: transparent;
+    border: none;
+}
+
+.action-link i {
+    font-size: 17px;
+    margin-right: 6px;
+    color: #888;
+    transition: color .18s;
+}
+
+.action-link:hover {
+    background: #f3f6fa;
+    color: #14345c;
+}
+.action-link:hover i {
+    color: #23d6bc;
+}
+
+.btn-post-orange {
+    display: flex;
+    align-items: center;
+    background: #ff642b;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 22px;
+    padding: 10px 22px;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(255,100,43,0.08);
+    transition: background .18s, box-shadow .18s;
+}
+
+.btn-post-orange i {
+    font-size: 18px;
+    margin-right: 9px;
+    color: #fff;
+}
+
+.btn-post-orange:hover {
+    background: #ff3c00;
+    box-shadow: 0 4px 14px rgba(255,60,0,0.12);
+}
+
+
+/* SIDEBARS */
+.sidebar-left .ad-sticky {
+    position: sticky;
+    top: 130px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.ad-block {
+    background: #fff;
+    border-radius: 11px;
+    box-shadow: 0 2px 8px rgba(14,52,80,0.07);
+    padding: 10px;
+    border: 1px solid var(--border);
+}
+.ad-block img {
+    width: 100%;
+    border-radius: 7px;
+    display: block;
+}
+.ad-block-small img {
+    width: 100%;
+    object-fit: cover;
+    height: 48px;
+}
+@media (max-width: 1024px) {
+    .sidebar-left { display: none; }
+}
+
+
+.sidebar-left .ad-sticky { position: sticky; top: 130px; }
+.sidebar-left img { width: 100%; border-radius: 12px; }
+.sidebar-right .widget { margin-bottom: 20px; }
+
+.content-white-box {
+    background: var(--surface); border-radius: 16px; padding: 30px 28px;
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.section-header .main-title { font-size: 26px; color: var(--primary); margin-bottom: 8px; }
+.section-header .listing-count { font-size: 14px; color: var(--text-muted); margin-bottom: 18px; }
+
+.sub-title { font-size: 17px; margin-bottom: 14px; }
+.tab-button-group { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 30px; }
+.btn-tab {
+    background: var(--surface); border: 1px solid var(--border); padding: 7px 22px;
+    border-radius: 32px; cursor: pointer; font-size: 13px; color: var(--primary);
+    font-weight: 700; transition: background .18s,color .18s,border-color .18s;
+}
+.btn-tab.active { background: var(--primary); color: #fff; border-color: var(--primary);}
+.btn-tab.btn-more { color: var(--accent); border-color: var(--accent); }
+
+.listing-tabs { border-bottom: 2px solid var(--border); margin-bottom: 18px; display: flex; gap: 32px;}
+.listing-tabs a {
+    text-decoration: none; color: var(--text-muted); padding: 10px 0;
+    font-weight: 700; font-size: 14px; position: relative; transition: color .18s;
+}
+.listing-tabs a.active { color: var(--primary);}
+.listing-tabs a.active::after {
+    content: ''; position: absolute; bottom: -2px; left: 0; width: 100%;
+    height: 2px; background: var(--primary);
+}
+/* 1. CSS CHUNG CHO CONTAINER DANH SÁCH */
+    .listings-container {
+        max-width: 900px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        background-color: #f4f4f4;
+        padding: 10px;
+        font-family: Arial, sans-serif;
+    }
+
+    /* 2. CSS CHO TIN VIP NỔI BẬT (PK_VIPNB) - GIAO DIỆN COLLAGE LỚN */
+    .listing-card.pkg-PK_VIPNB {
+        display: flex;
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid #FFBA00; /* Viền vàng nổi bật */
+        background-color: #FFF9EB; /* Nền vàng nhạt */
+        padding: 15px;
+        gap: 15px;
+        transition: 0.3s;
+    }
+
+    /* Cấu trúc Collage Ảnh - Grid */
+    .pkg-PK_VIPNB .card-gallery {
+        flex: 0 0 350px; /* Tăng độ rộng phần ảnh */
+        height: 230px; /* Tăng chiều cao phần ảnh */
+        display: grid;
+        grid-template-columns: 2fr 1fr; /* 1 ảnh lớn (2 phần), 1 cột ảnh nhỏ (1 phần) */
+        grid-template-rows: repeat(2, 1fr); /* 2 hàng ảnh nhỏ */
+        gap: 2px; /* Khoảng cách giữa các ảnh nhỏ */
+        position: relative;
+    }
+
+    /* Ảnh lớn bên trái - chiếm 2 hàng */
+    .pkg-PK_VIPNB .main-img-wrap {
+        grid-column: 1 / 2;
+        grid-row: 1 / 3;
+        overflow: hidden;
+    }
+
+    /* Ảnh nhỏ 1 - hàng 1 */
+    .pkg-PK_VIPNB .sub-img-wrap-1 {
+        grid-column: 2 / 3;
+        grid-row: 1 / 2;
+        overflow: hidden;
+    }
+
+    /* Ảnh nhỏ 2 - hàng 2 */
+    .pkg-PK_VIPNB .sub-img-wrap-2 {
+        grid-column: 2 / 3;
+        grid-row: 2 / 3;
+        overflow: hidden;
+    }
+
+    .pkg-PK_VIPNB .card-gallery img {
+        width: 100%; height: 100%; object-fit: cover;
+    }
+
+    /* Nhãn "Tin nổi bật" trên ảnh lớn */
+    .badge-vipnb {
+        position: absolute;
+        bottom: 8px; left: 8px;
+        background: #E03C31; color: #fff;
+        padding: 3px 8px; font-size: 11px; font-weight: bold; border-radius: 3px;
+        z-index: 2;
+    }
+
+    /* CSS INFO CHO TIN VIPNB - ĐẸP NHƯ MẪU */
+    .pkg-PK_VIPNB .card-info {
+        flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    /* Meta text nhỏ (Nội thất đầy đủ) */
+    .info-meta-top { font-size: 13px; color: #888; margin-bottom: 2px; }
+
+    /* Tiêu đề VIPNB: Đỏ đậm, to, nổi bật */
+    .pkg-PK_VIPNB .title-link-PK_VIPNB {
+        color: #E03C31 !important; font-size: 18px; font-weight: 800; line-height: 1.3;
+        margin-bottom: 8px; display: block; text-decoration: none;
+    }
+
+    /* Giá: To, Đỏ */
+    .pkg-PK_VIPNB .price-value {
+        color: #E03C31; font-size: 20px; font-weight: bold; margin-bottom: 8px;
+    }
+
+    /* Meta địa chỉ: Màu xanh teal đẹp */
+    .pkg-PK_VIPNB .location-meta { font-size: 14px; color: #00796B; margin-bottom: 15px; }
+
+    /* Footer: User + Đăng tin */
+    .pkg-PK_VIPNB .card-footer {
+        display: flex; justify-content: space-between; align-items: center;
+        border-top: 1px solid #FFBA00; padding-top: 10px; font-size: 13px; color: #888;
+    }
+
+    /* CSS CHO TIN CÒN LẠI (VIP1, VIP2, FREE) - GIAO DIỆN HÀNG NGANG CHUẨN ĐÃ SỬA HÔM TRƯỚC */
+    .listing-card.standard {
+        display: flex; background: #fff; border-radius: 8px; overflow: hidden;
+        border-bottom: 1px solid #eee; padding: 12px; gap: 15px; transition: 0.3s;
+    }
+    .standard .card-gallery { flex: 0 0 240px; height: 160px; position: relative; }
+    .standard .card-gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+    .standard .badge-vip {
+        position: absolute; bottom: 5px; left: 5px; background: #FF8200; color: #fff;
+        padding: 2px 8px; font-size: 11px; font-weight: bold; border-radius: 2px;
+    }
+    .standard .card-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .standard .title-link {
+        text-decoration: none; color: #2c3e50; font-weight: 600; font-size: 16px;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    /* Màu sắc theo loại tin */
+    .title-link-PK_VIP1 { color: #ff8200; }
+    .title-link-PK_VIP2 { color: #cc3399; }
+
+    .standard .price-value { color: #d0021b; font-size: 18px; font-weight: bold; margin-top: 8px; }
+    .standard .card-meta { font-size: 14px; color: #777; margin-top: 5px; }
+    .standard .card-footer {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-top: auto; padding-top: 10px; border-top: 1px solid #f9f9f9; font-size: 12px; color: #999;
+    }
+.author { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted);}
+.author img { width: 25px; height: 25px; border-radius: 50%;}
+
+
+.actions .btn-save {
+    background: none; border: none; color: var(--accent); font-size: 18px; cursor: pointer; margin-left: 12px;
+    transition: color .18s;
+}
+.actions .btn-save:hover { color: var(--accent-hover); }
+
+.widget {
+    background: var(--surface); border-radius: 16px; padding: 24px; border: 1px solid var(--border); margin-bottom: 18px; box-shadow: var(--shadow);
+}
+.widget-title {
+    font-size: 15px; margin-bottom: 15px; border-left: 4px solid var(--accent); padding-left: 10px;
+    color: var(--primary); font-weight: 700;
+}
+.widget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px;}
+.widget-grid a { text-decoration: none; color: var(--text-main); font-size: 13px; padding: 4px 0; transition: color .18s;}
+.widget-grid a:hover { color: var(--accent); }
+.ad-space img { width: 100%; border-radius: 10px;}
+
+@media (max-width: 1024px) {
+    .main-layout-grid { grid-template-columns: 1fr 250px; }
+    .sidebar-left { display: none; }
+    .content-white-box { padding: 22px 8px;}
+}
+@media (max-width: 700px) {
+    .main-layout-grid { grid-template-columns: 1fr; }
+    .sidebar-right { display: none; }
+    .content-white-box { padding: 12px 2px;}
+    .stayhub-header { padding: 8px 0;}
+    .container { padding: 0 6px;}
+    .header-bottom .nav-categories { gap: 8px;}
+}
+
+.stayhub-footer {
+    background: #102539;
+    color: #fff;
+    margin-top: 60px;
+    font-size: 15px;
+}
+.footer-top {
+    padding: 38px 0 18px 0;
+}
+.footer-grid {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr 1fr 1.2fr;
+    gap: 36px;
+}
+.footer-logo {
+    font-family: 'Playfair Display', serif;
+    color: #fff;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-decoration: none;
+}
+.footer-logo span { color: #23d6bc; }
+.footer-desc { margin: 14px 0 18px 0; color: #cbdae7; }
+.footer-social a {
+    color: #23d6bc;
+    font-size: 19px;
+    background: #183453;
+    padding: 8px 11px;
+    border-radius: 50%;
+    margin-right: 8px;
+    transition: background .18s, color .18s;
+    display: inline-block;
+}
+.footer-social a:hover {
+    background: #23d6bc;
+    color: #fff;
+}
+.stayhub-footer h4 {
+    font-size: 17px;
+    margin-bottom: 13px;
+    color: #23d6bc;
+    font-weight: 700;
+}
+.stayhub-footer ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.stayhub-footer ul li {
+    margin-bottom: 8px;
+}
+.stayhub-footer ul li a {
+    color: #cbdae7;
+    text-decoration: none;
+    transition: color .2s;
+}
+.stayhub-footer ul li a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+.stayhub-footer img {
+    margin-top: 3px;
+    border-radius: 6px;
+}
+.footer-bottom {
+    border-top: 1px solid #22344b;
+    background: #102539;
+    padding: 12px 0;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+}
+.footer-bottom .container {
+    display: flex; justify-content: space-between; align-items: center;
+    color: #aec0d4;
+}
+.footer-bottom a { color: #23d6bc; text-decoration: none; }
+@media (max-width: 992px) {
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+}
+@media (max-width: 640px) {
+    .footer-grid { grid-template-columns: 1fr; gap: 18px; }
+    .footer-logo { font-size: 22px; }
+}
+
+
+/* Modal Background */
+    /* --- CSS CHO MODAL BỘ LỌC --- */
+    .modal {
+        display: none; position: fixed; z-index: 9999;
+        left: 0; top: 0; width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        backdrop-filter: blur(4px); /* Làm mờ nền phía sau */
+    }
+
+    .filter-modal-custom {
+        background-color: #fff;
+        margin: 5% auto;
+        padding: 0;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 550px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+        padding: 20px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 { font-size: 20px; color: var(--primary); margin: 0; }
+    .close-modal { font-size: 28px; cursor: pointer; color: #999; }
+
+    .filter-section { padding: 20px; border-bottom: 1px solid #f5f5f5; }
+    .filter-section h4 {
+        font-size: 15px; margin-bottom: 15px; color: #333;
+        display: flex; align-items: center; gap: 10px;
+    }
+    .filter-section h4 i { color: var(--accent); }
+
+    /* Layout Loại chuyên mục */
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+    .cat-item input { display: none; }
+    .cat-box {
+        border: 1px solid #e0e0e0;
+        padding: 15px 10px;
+        border-radius: 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+    .cat-box i { font-size: 20px; color: #666; }
+    .cat-box span { font-size: 13px; font-weight: 600; color: #444; }
+
+    /* Hiệu ứng khi chọn chuyên mục */
+    .cat-item input:checked + .cat-box {
+        border-color: #f60;
+        background-color: #fff5f0;
+    }
+    .cat-item input:checked + .cat-box i,
+    .cat-item input:checked + .cat-box span { color: #f60; }
+
+    /* Layout Địa chính 3 cột */
+    .location-grid-triple {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+    .location-grid-triple select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 13px;
+        background-color: #f9f9f9;
+        outline: none;
+    }
+
+    /* Layout Khoảng giá (Pill Style) */
+    .pill-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-item input { display: none; }
+    .pill-item span {
+        display: inline-block;
+        padding: 8px 16px;
+        border: 1px solid #ddd;
+        border-radius: 30px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: 0.2s;
+        background: #fff;
+    }
+    .pill-item input:checked + span {
+        background-color: #f60;
+        color: #fff;
+        border-color: #f60;
+    }
+
+    /* Footer Modal */
+    .filter-footer {
+        padding: 20px;
+        display: flex;
+        gap: 15px;
+        background: #fdfdfd;
+    }
+    .btn-reset {
+        flex: 1; padding: 12px; border: 1px solid #ddd;
+        background: #fff; border-radius: 8px; cursor: pointer;
+        font-weight: 600; color: #666;
+    }
+    .btn-apply-filter {
+        flex: 2; padding: 12px; border: none;
+        background: #f60; color: #fff; border-radius: 8px;
+        cursor: pointer; font-weight: 700; font-size: 16px;
+    }
+    .btn-apply-filter:hover { background: #e55a00; }
+
+/* Đảm bảo icon diện tích có màu mint bạn thích */
+.filter-section h4 i.fa-vector-square {
+    color: var(--accent);
+}
+
+/* CSS cho pill diện tích giống hệt pill giá */
+.pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Đăng nhập */
+
+/* --- Auth Pages Base Styles --- */
+.auth-page-wrapper {
+    min-height: calc(100vh - 120px); /* Đảm bảo căn giữa theo chiều dọc */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f8f9fa; /* Màu nền nhạt phía sau */
+    padding: 40px 15px;
+}
+
+.auth-container-card {
+    background: #fff;
+    width: 100%;
+    max-width: 500px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    overflow: hidden; /* Để bo góc nav */
+}
+
+/* --- Tab Navigation (Giống hệt ảnh) --- */
+.auth-tab-nav {
+    display: flex;
+    border-bottom: 1px solid #e1e4e8;
+}
+
+.auth-tab-item {
+    flex: 1;
+    text-align: center;
+    padding: 20px 0;
+    font-size: 18px;
+    font-weight: bold;
+    color: #999; /* Màu chữ tab không active */
+    text-decoration: none;
+    position: relative;
+    transition: 0.3s;
+}
+
+.auth-tab-item:hover {
+    color: #333;
+}
+
+.auth-tab-item.active {
+    color: #333; /* Màu chữ tab active */
+}
+
+.auth-tab-item.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px; /* Đè lên border-bottom của nav */
+    left: 15%; /* Độ dài của gạch dưới */
+    width: 70%;
+    height: 3px;
+    background-color: #f60; /* Màu cam đặc trưng */
+    border-radius: 2px;
+}
+
+/* --- Form Content --- */
+.auth-form-content {
+    padding: 40px;
+}
+
+.form-input-group {
+    margin-bottom: 20px;
+}
+
+.form-input-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 15px;
+    background-color: #f0f3f7; /* Nền input hơi xám như mẫu */
+    transition: 0.3s;
+}
+
+.form-input-group input:focus {
+    border-color: #f60;
+    background-color: #fff;
+    outline: none;
+}
+
+/* --- Account Type Section (Chỉ cho Register) --- */
+.account-type-section {
+    margin: 25px 0;
+}
+
+.account-type-section label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #333;
+    font-size: 14px;
+}
+
+.radio-options-group {
+    display: flex;
+    gap: 20px;
+    font-size: 14px;
+    color: #555;
+}
+
+.radio-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: normal !important; /* Ghi đè label chính */
+    cursor: pointer;
+}
+
+/* --- Buttons & Links --- */
+.btn-auth-submit-orange {
+    width: 100%;
+    padding: 14px;
+    background-color: #f60; /* Màu cam */
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+}
+
+.btn-auth-submit-orange:hover {
+    background-color: #e55a00;
+}
+
+.forgot-password-link {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.forgot-password-link a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+/* --- Card Footer --- */
+.auth-card-footer {
+    padding: 20px 40px 30px 40px;
+    border-top: 1px solid #f0f0f0;
+    font-size: 12px;
+    color: #888;
+    line-height: 1.6;
+}
+
+.auth-card-footer a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.copyright-text {
+    margin-top: 15px;
+    text-align: center;
+}
+
+/* === GIÁ HIỂN THỊ ĐẸP === */
+.card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 16px 0;
+    font-size: 15px;
+}
+
+.price-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0ea5e9;           /* Màu xanh dương như ảnh */
+}
+
+.price-unit {
+    font-size: 16px;
+    font-weight: 600;
+    color: #0ea5e9;
+    margin-left: 2px;
+}
+
+.area-value {
+    font-size: 15px;
+    color: #374151;
+}
+
+.separator {
+    color: #9ca3af;
+    margin: 0 6px;
+}
+
+.location-text {
+    color: #6b7280;
+}
+
+/* Tiêu đề đỏ như ảnh */
+.card-title a {
+    color: #ef4444;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+/* Màu tiêu đề theo loại tin */
+.title-link-PK_VIPNB { color: #E03C31 !important; font-weight: 800; } /* Đỏ đậm nổi bật */
+.title-link-PK_VIP2 { color: #FF6600 !important; } /* Cam */
+.title-link-PK_VIP1 { color: #0078D4 !important; } /* Xanh chuyên nghiệp */
+.title-link-PK_VIP3 { color: #cc3399 !important; } /* Tím nhãn VIP */
+.title-link-PK_FREE { color: #055699; } /* Mặc định */
+
+/* Khung đặc biệt cho Tin VIP Nổi Bật */
+.listing-card.pkg-PK_VIPNB {
+    border: 2px solid #FFBA00;
+    background-color: #FFF9EB;
+}
+
+/* Nhãn (Badges) */
+.badge-vip-top {
+    position: absolute; top: 10px; left: 10px;
+    background: #E03C31; color: white;
+    padding: 3px 8px; font-size: 11px; font-weight: bold; border-radius: 3px; z-index: 2;
+}
+
+.badge-vip {
+    position: absolute; top: 10px; left: 10px;
+    background: #FFBA00; color: #333;
+    padding: 3px 8px; font-size: 11px; font-weight: bold; border-radius: 3px; z-index: 2;
+}
+
+/* Icon Video */
+.video-icon {
+    position: absolute; bottom: 10px; right: 10px;
+    color: white; font-size: 20px; text-shadow: 0 0 5px rgba(0,0,0,0.5);
+}
+
+.btn-chat-small {
+    border: 1px solid #28a745; color: #28a745;
+    background: white; padding: 2px 10px;
+    border-radius: 15px; font-size: 12px; cursor: pointer;
+}

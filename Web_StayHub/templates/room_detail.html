@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/room_detail.css' %}">
+
+<div class="room-detail-wrap">
+
+    <div class="room-main-wrapper">
+
+        <!-- Cột trái: Gallery + Thông tin chính -->
+        <div class="room-left-col">
+
+            <!-- Gallery -->
+            <div class="room-gallery-col">
+                <div class="room-gallery-bg">
+                    <button class="gallery-nav left" onclick="moveSlide(-1)"><i class="fa fa-angle-left"></i></button>
+                    {% if images %}
+                        <img id="mainRoomImg" src="{{ images.first.imageurl }}" alt="Hình phòng" class="gallery-main-img">
+                    {% else %}
+                        <img id="mainRoomImg" src="{% static 'images/default-room.jpg' %}" alt="No image" class="gallery-main-img">
+                    {% endif %}
+                    <button class="gallery-nav right" onclick="moveSlide(1)"><i class="fa fa-angle-right"></i></button>
+                </div>
+                <div class="gallery-thumbs">
+                    {% for img in images %}
+                    <img src="{{ img.imageurl }}" class="thumb{% if forloop.first %} active{% endif %}"
+                         onclick="showImg('{{ img.imageurl }}', {{ forloop.counter0 }})" alt="thumb">
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Thông tin chi tiết -->
+            <div class="room-info-card">
+                <div class="room-title-tag">
+                    {% if room_post.priorityid.priorityid|cut:' ' != 'P01' %}
+                        <span class="vip-badge"><i class="fa fa-star"></i> {{ room_post.priorityid.priorityname|upper }}</span>
+                    {% endif %}
+                    <h1>{{ room_post.title }}</h1>
+                </div>
+
+                <div class="room-meta-highline">
+                    <span class="price">{{ room_post.price|floatformat:0|intcomma }} VNĐ/tháng</span>
+                    <span class="sep-dot">•</span>
+                    <span class="area">{{ room_post.roomid.area }} m²</span>
+                </div>
+
+                <div class="room-attrs">
+                    <div><b>Loại hình:</b> {{ room_post.roomid.categoryid.name }}</div>
+                    <div><b>Mã tin:</b> #{{ room_post.roompostid|cut:' ' }}</div>
+                    <div><b>Ngày đăng:</b> {{ room_post.timestart|date:"d/m/Y" }}</div>
+                    <div><b>Ngày hết hạn:</b> {{ room_post.timestop|date:"d/m/Y" }}</div>
+                    <div><b>Địa chỉ:</b> {{ room_post.roomid.address|default:"" }}
+                        {% if room_post.roomid.ward %} - {{ room_post.roomid.ward }}{% endif %}
+                        {% if room_post.roomid.street %} - {{ room_post.roomid.street }}{% endif %}
+                    </div>
+                    <div><b>Phường/Xã:</b> {{ room_post.roomid.ward|default:"Chưa cập nhật" }}</div>
+                    <div><b>Quận/Huyện:</b> {{ room_post.roomid.district|default:"Chưa cập nhật" }}</div>
+                    <div><b>Tỉnh/Thành phố:</b> {{ room_post.roomid.city|default:"Chưa cập nhật" }}</div>
+                </div>
+
+                <div class="room-desc">
+                    <h3>Thông tin mô tả</h3>
+                    <div class="desc-content">
+                        {{ room_post.description|linebreaks }}
+                    </div>
+                    {% if room_post.note %}
+                    <div class="room-note">
+                        <small><i>* Lưu ý: {{ room_post.note }}</i></small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Sidebar -->
+        <div class="room-author-col sticky-sidebar">
+            <!-- Thông tin chủ tin -->
+            <div class="author-box">
+                {% if room_post.userid.avatar %}
+                    <img src="{{ room_post.userid.avatar }}" class="author-avatar" alt="avatar">
+                {% else %}
+                    <div class="author-avatar author-avatar-default"
+                         style="background-image: url('{% static 'images/default-avatar.png' %}');"></div>
+                {% endif %}
+
+                <div class="author-info">
+                    <strong>{{ room_post.userid.fullname|default:room_post.userid.username }}</strong>
+                    <div class="author-status">
+                        <span class="author-status-dot"></span> Đang hoạt động
+                    </div>
+                    <div class="author-meta">
+                        Tham gia từ: {{ room_post.userid.createat|date:"d/m/Y" }}
+                    </div>
+                    <div class="author-verify">
+                        <i class="fa fa-check-circle"></i>
+                        {% if room_post.userid.role == 'Host' %}Chủ cho thuê{% else %}Môi giới xác thực{% endif %}
+                    </div>
+                </div>
+
+                <div class="author-actions">
+                    <a class="btn-contact btn-phone" href="tel:{{ room_post.userid.phone|cut:' ' }}">
+                        <i class="fa fa-phone"></i> {{ room_post.userid.phone }}
+                    </a>
+                    <a class="btn-contact btn-zalo" href="https://zalo.me/{{ room_post.userid.phone|cut:' ' }}" target="_blank">
+                        <i class="fa fa-comment"></i> Nhắn Zalo
+                    </a>
+                </div>
+
+                <div class="author-funcs">
+                    <button class="af-btn"><i class="fa fa-heart"></i> Lưu tin</button>
+                    <button class="af-btn"><i class="fa fa-share-nodes"></i> Chia sẻ</button>
+                    <button class="af-btn"><i class="fa fa-flag"></i> Báo xấu</button>
+                </div>
+            </div>
+
+            <!-- Tin đăng nổi bật khác -->
+            <div class="side-widget">
+                <h4 class="sw-title">Tin đăng nổi bật khác</h4>
+                {% for r in related_posts %}
+                <div class="sw-room">
+                    <img src="{% if r.roomid.image_set.all %}{{ r.roomid.image_set.all.0.imageurl }}{% else %}{% static 'images/no-image.png' %}{% endif %}" alt="tin liên quan">
+                    <div>
+                        <div class="sw-room-price">{{ r.price|floatformat:0|intcomma }} VNĐ</div>
+                        <a href="{% url 'room_detail' r.roompostid|cut:' ' %}" class="sw-room-title">
+                            {{ r.title|truncatechars:55 }}
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="no-related">Chưa có tin nổi bật nào.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bản đồ -->
+    <div class="room-map-card">
+        <h3>Vị trí trên bản đồ</h3>
+        <div class="room-map-address">
+            <i class="fa fa-map-marker"></i>
+            {{ room_post.roomid.address }},
+            {{ room_post.roomid.ward|default:"" }},
+            {{ room_post.roomid.district }},
+            {{ room_post.roomid.city }}
+        </div>
+        <div class="map-container" style="height: 420px; width: 100%;">
+            <iframe width="100%" height="100%"
+                src="https://maps.google.com/maps?q={{ room_post.roomid.address|urlencode }},{{ room_post.roomid.ward|urlencode }},{{ room_post.roomid.district|urlencode }},{{ room_post.roomid.city|urlencode }}&amp;t=&amp;z=15&amp;ie=UTF8&amp;output=embed"
+                frameborder="0" allowfullscreen></iframe>
+        </div>
+    </div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentImg = 0;
+    const thumbs = document.querySelectorAll('.gallery-thumbs .thumb');
+    const mainImg = document.getElementById('mainRoomImg');
+
+    if (thumbs.length === 0 || !mainImg) return;
+
+    window.showImg = function(src, idx) {
+        mainImg.src = src;
+        thumbs.forEach(el => el.classList.remove('active'));
+        thumbs[idx].classList.add('active');
+        currentImg = idx;
+    };
+
+    window.moveSlide = function(dir) {
+        currentImg = (currentImg + dir + thumbs.length) % thumbs.length;
+        const targetThumb = thumbs[currentImg];
+        if (targetThumb) showImg(targetThumb.src, currentImg);
+    };
+});
+</script>
+
+{% endblock %}
