@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static currency_filters %}
 
 {% block content %}
 <style>
@@ -143,7 +143,7 @@
                     <td class="feature-col">Giá gói</td>
                     {% for p in packets %}
                     <td class="{% if p.prioritylevel == 5 %}highlight-column{% endif %}">
-                        <span class="price-text">{{ p.price|floatformat:0 }}đ</span>
+                        <span class="price-text">{{ p.price|currency }} đ</span>
                     </td>
                     {% endfor %}
                 </tr>
@@ -168,7 +168,36 @@
                     {% endfor %}
                 </tr>
                 <tr>
+                    <td class="feature-col">Màu sắc tiêu đề</td>
+                    {% for p in packets %}
+                    <td class="{% if p.prioritylevel == 5 %}highlight-column{% endif %}" style="font-weight: bold;">
+                        {% if p.packageid.strip == 'PK_VIPNB' %}<span style="color: var(--color-vip-top)">ĐỎ ĐẬM</span>
+                        {% elif p.packageid.strip == 'PK_VIP1' %}<span style="color: var(--color-vip-1)">HỒNG CÁNH SEN</span>
+                        {% elif p.packageid.strip == 'PK_VIP2' %}<span style="color: var(--color-vip-2)">CAM NỔI BẬT</span>
+                        {% elif p.packageid.strip == 'PK_VIP3' %}<span style="color: var(--color-vip-3)">XANH DƯƠNG</span>
+                        {% else %}<span style="color: var(--color-normal)">MẶC ĐỊNH</span>{% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="feature-col">Kích thước tin</td>
+                    {% for p in packets %}
+                    <td class="{% if p.prioritylevel == 5 %}highlight-column{% endif %}">
+                        {% if p.prioritylevel == 5 %}Rất lớn (Collage){% elif p.prioritylevel == 4 %}Lớn{% elif p.prioritylevel == 3 %}Trung bình{% else %}Nhỏ{% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td class="feature-col">Vị trí hiển thị</td>
+                    {% for p in packets %}
+                    <td class="{% if p.prioritylevel == 5 %}highlight-column{% endif %}">
+                        {% if p.prioritylevel == 5 %}Đầu danh mục{% elif p.prioritylevel == 4 %}Trên tin VIP 2{% elif p.prioritylevel == 3 %}Trên tin VIP 3{% else %}Dưới tin VIP{% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
                     <td class="feature-col">Tự động duyệt</td>
+
                     {% for p in packets %}
                     <td class="{% if p.prioritylevel == 5 %}highlight-column{% endif %}">
                         <i class="fas fa-check-circle check-icon"></i>

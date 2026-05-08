@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Users, Packet, UserPacket, Payments, Room, RoomPost, Category, PostPriority, PaymentType
+from .models import Users, Packet, UserPacket, Payments, Room, RoomPost, Category, PostPriority, PaymentType, Blog
 
 # 1. Quản lý Người dùng
 @admin.register(Users)
@@ -35,6 +35,14 @@ class RoomPostAdmin(admin.ModelAdmin):
     list_display = ('roompostid', 'title', 'userid', 'status', 'priorityid', 'timestart')
     list_editable = ('status', 'priorityid')
     list_filter = ('status', 'priorityid')
+
+# 6. Quản lý Blog / Kiến thức
+@admin.register(Blog)
+class BlogAdmin(admin.ModelAdmin):
+    list_display = ('blogid', 'title', 'userid', 'createat', 'status')
+    list_editable = ('status',)
+    search_fields = ('title', 'summary')
+    list_filter = ('status',)
 
 # Đăng ký các bảng còn lại đơn giản
 admin.site.register(Category)

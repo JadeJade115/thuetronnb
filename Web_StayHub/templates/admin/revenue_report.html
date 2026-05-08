@@ -1,0 +1,140 @@
+{% extends "admin/base_admin_custom.html" %}
+
+{% block title %}Thống kê Doanh thu | StayHub Admin{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container-fluid p-0">
+    <div class="mb-4">
+        <h4 class="fw-bold text-dark">Thống kê Doanh thu chuyên sâu</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb" style="font-size: 12px;">
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Bảng điều khiển</a></li>
+                <li class="breadcrumb-item active">Thống kê Doanh thu</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section">
+        <form method="GET" class="row align-items-end g-3">
+            <div class="col-md-5">
+                <label class="form-label-custom">Từ ngày</label>
+                <input type="date" name="start_date" value="{{ start_date }}" class="form-control-custom">
+            </div>
+            <div class="col-md-5">
+                <label class="form-label-custom">Đến ngày</label>
+                <input type="date" name="end_date" value="{{ end_date }}" class="form-control-custom">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn-custom w-100">Cập nhật báo cáo</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-12">
+            <div class="custom-card">
+                <div class="card-header-custom">
+                    <h5>Biểu đồ biến động doanh thu</h5>
+                </div>
+                <div class="card-body-custom">
+                    <canvas id="revenueTrendChart" style="height: 350px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="custom-card">
+                <div class="card-header-custom">
+                    <h5>Doanh thu theo Gói tin</h5>
+                </div>
+                <div class="card-body-custom">
+                    <canvas id="packetRevenueChart" style="height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="custom-card">
+                <div class="card-header-custom">
+                    <h5>Doanh thu theo Phương thức thanh toán</h5>
+                </div>
+                <div class="card-body-custom">
+                    <canvas id="methodRevenueChart" style="height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Trend Chart
+        const trendLabels = [{% for item in daily_revenue %}"{{ item.date|date:'d/m' }}",{% endfor %}];
+        const trendData = [{% for item in daily_revenue %}{{ item.total }},{% endfor %}];
+        new Chart(document.getElementById('revenueTrendChart'), {
+            type: 'bar',
+            data: {
+                labels: trendLabels,
+                datasets: [{
+                    label: 'Doanh thu',
+                    data: trendData,
+                    backgroundColor: '#3056d3'
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Packet Chart
+        const packLabels = [{% for item in packet_revenue %}"{{ item.userpacketid__packageid__packagename }}",{% endfor %}];
+        const packData = [{% for item in packet_revenue %}{{ item.total }},{% endfor %}];
+        new Chart(document.getElementById('packetRevenueChart'), {
+            type: 'pie',
+            data: {
+                labels: packLabels,
+                datasets: [{
+                    data: packData,
+                    backgroundColor: ['#3056d3', '#13c296', '#f87171', '#fbbf24', '#818cf8']
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { usePointStyle: true, padding: 15, color: '#334155' }
+                    }
+                }
+            }
+        });
+
+        // Method Chart
+        const methodLabels = [{% for item in method_revenue %}"{{ item.paymenttypeid__name }}",{% endfor %}];
+        const methodData = [{% for item in method_revenue %}{{ item.total }},{% endfor %}];
+        new Chart(document.getElementById('methodRevenueChart'), {
+            type: 'doughnut',
+            data: {
+                labels: methodLabels,
+                datasets: [{
+                    data: methodData,
+                    backgroundColor: ['#13c296', '#3056d3', '#fbbf24']
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { usePointStyle: true, padding: 15, color: '#334155' }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

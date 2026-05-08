@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static currency_filters %}
 
 {% block content %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -127,7 +127,7 @@ textarea:focus { border-color: var(--accent); outline: none; background: #fff; }
                         </div>
 
                         <div class="priority-price" style="font-weight: 800; color: #ff642b; font-size: 16px; min-width: 100px; text-align: right;">
-                            {{ pr.price|floatformat:0 }}đ
+                            {{ pr.price|currency }} đ
                         </div>
                     </label>
                     {% endfor %}
@@ -167,7 +167,7 @@ textarea:focus { border-color: var(--accent); outline: none; background: #fff; }
                         <tr>
                             <td style="font-size: 16px;"><strong>Tổng tiền thanh toán</strong></td>
                             <td class="text-end total-price" style="color: #ff642b; font-size: 20px;">
-                                <strong id="display-total">{{ post.price|floatformat:0 }}</strong><span style="font-size: 16px; margin-left: 2px;">đ</span>
+                                <strong id="display-total">{{ post.price|currency }}</strong><span style="font-size: 16px; margin-left: 2px;">đ</span>
                             </td>
                         </tr>
                     </table>

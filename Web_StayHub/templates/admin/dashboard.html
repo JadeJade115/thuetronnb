@@ -1,0 +1,192 @@
+{% extends "admin/base_admin_custom.html" %}
+{% load static currency_filters %}
+
+{% block title %}Bảng điều khiển | StayHub Admin{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container-fluid p-0">
+    <!-- Header -->
+    <div class="mb-4">
+        <h4 class="fw-bold text-dark">Tổng quan hệ thống</h4>
+        <p class="text-muted small">Chào mừng trở lại, đây là những gì đang diễn ra với hệ thống hôm nay.</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                <div class="stat-title">Người dùng</div>
+                <div class="stat-value">{{ total_users|default:0 }}</div>
+                <div class="stat-label">Tổng số thành viên</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon text-success" style="background: rgba(21, 128, 61, 0.1);"><i class="fa-solid fa-house-chimney"></i></div>
+                <div class="stat-title">Tin đăng</div>
+                <div class="stat-value">{{ total_posts|default:0 }}</div>
+                <div class="stat-label">Tổng tin trên hệ thống</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon text-primary" style="background: rgba(48, 86, 211, 0.1);"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+                <div class="stat-title">Tổng doanh thu</div>
+                <div class="stat-value">{{ total_revenue_all|currency }} đ</div>
+                <div class="stat-label">Thanh toán thành công</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon text-warning" style="background: rgba(234, 179, 8, 0.1);"><i class="fa-solid fa-bell"></i></div>
+                <div class="stat-title">Chờ phê duyệt</div>
+                <div class="stat-value">{{ pending_posts|default:0 }}</div>
+                <div class="stat-label">Tin đăng mới cần xử lý</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chart -->
+    <div class="row g-4">
+        <div class="col-md-12">
+            <div class="custom-card">
+                <div class="card-header-custom">
+                    <h5>Biểu đồ doanh thu theo ngày</h5>
+                    <div class="badge bg-light text-dark text-uppercase" style="font-size: 10px;">7 ngày gần nhất</div>
+                </div>
+                <div class="card-body-custom">
+                    <canvas id="mainRevenueChart" style="height: 400px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Row -->
+    <div class="row g-4 mt-1">
+        <div class="col-md-7">
+            <div class="custom-card">
+                <div class="card-header-custom">
+                    <h5>Giao dịch gần đây</h5>
+                    <a href="{% url 'admin_transaction_report' %}" class="btn btn-sm btn-link text-decoration-none">Xem tất cả</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table custom-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Khách hàng</th>
+                                <th>Gói tin</th>
+                                <th class="text-end">Số tiền</th>
+                                <th class="text-center">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recent_transactions %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ item.userid.fullname }}</div>
+                                    <div class="small text-muted">{{ item.paymentdate|date:"d/m H:i" }}</div>
+                                </td>
+                                <td><span class="badge bg-light text-dark fw-normal border">{{ item.service_name }}</span></td>
+                                <td class="text-end fw-bold">{{ item.amount|currency }} đ</td>
+                                <td class="text-center">
+                                    {% if item.status == 1 %}
+                                        <span class="status-badge status-success">Thành công</span>
+                                    {% else %}
+                                        <span class="status-badge status-warning">Chờ</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="custom-card">
+                <div class="card-header-custom">
+                    <h5>Cơ cấu danh mục tin</h5>
+                </div>
+                <div class="card-body-custom">
+                    <canvas id="categoryChart" style="height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // --- Revenue Chart ---
+        const revLabels = [{% for item in revenue_stats %}"{{ item.date|date:'d/m' }}",{% endfor %}];
+        const revData = [{% for item in revenue_stats %}{{ item.daily_revenue }},{% endfor %}];
+
+        new Chart(document.getElementById('mainRevenueChart'), {
+            type: 'line',
+            data: {
+                labels: revLabels,
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: revData,
+                    borderColor: '#3056d3',
+                    backgroundColor: 'rgba(48, 86, 211, 0.05)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 6,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#3056d3',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        grid: { borderDash: [5, 5], color: '#e2e8f0' },
+                        ticks: { color: '#64748b', callback: value => value.toLocaleString() + 'đ' }
+                    },
+                    x: { grid: { display: false }, ticks: { color: '#64748b' } }
+                }
+            }
+        });
+
+        // --- Category Chart ---
+        const catLabels = [{% for item in category_stats %}"{{ item.roomid__categoryid__name }}".trim(),{% endfor %}];
+        const catData = [{% for item in category_stats %}{{ item.count }},{% endfor %}];
+
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    data: catData,
+                    backgroundColor: ['#3056d3', '#13c296', '#f87171', '#fbbf24', '#818cf8'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { 
+                            usePointStyle: true, 
+                            padding: 15,
+                            color: '#334155',
+                            font: { size: 12, weight: '500' }
+                        }
+                    }
+                },
+                cutout: '75%'
+            }
+        });
+    });
+</script>
+{% endblock %}

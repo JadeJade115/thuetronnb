@@ -1,0 +1,101 @@
+{% extends "admin/base_admin_custom.html" %}
+
+{% block title %}Quản lý Người dùng | StayHub Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="mb-4">
+        <h4 class="fw-bold text-dark">Quản lý Người dùng</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb" style="font-size: 12px;">
+                <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}" class="text-decoration-none">Bảng điều khiển</a></li>
+                <li class="breadcrumb-item active">Người dùng</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section">
+        <form method="GET" class="row align-items-end g-3">
+            <div class="col-md-9">
+                <label class="form-label-custom">Tìm kiếm người dùng</label>
+                <input type="text" name="search" value="{{ search_query }}" class="form-control-custom" placeholder="Nhập tên, số điện thoại hoặc username...">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn-custom w-100">Tìm kiếm</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="custom-card">
+        <div class="card-header-custom">
+            <h5>Danh sách thành viên</h5>
+            <div class="text-muted small">Tổng số: {{ users|length }} người dùng</div>
+        </div>
+        <div class="table-responsive">
+            <table class="table custom-table mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Thông tin cơ bản</th>
+                        <th>Số điện thoại</th>
+                        <th>Vai trò</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td class="fw-bold text-muted" style="font-size: 11px;">#{{ user.userid }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ user.avatar|default:'https://i.pravatar.cc/100?u='|add:user.userid }}" class="rounded-circle me-3" width="35" height="35">
+                                <div>
+                                    <div class="fw-bold text-dark">{{ user.fullname }}</div>
+                                    <div class="small text-muted">{{ user.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="fw-medium">{{ user.phone }}</td>
+                        <td>
+                            {% if user.role == 'Admin' %}
+                                <span class="badge bg-danger">ADMIN</span>
+                            {% elif user.role == 'Host' %}
+                                <span class="badge bg-primary">CHỦ TRỌ</span>
+                            {% else %}
+                                <span class="badge bg-info text-white">NGƯỜI TÌM</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if user.status == 1 %}
+                                <span class="status-badge status-success">Hoạt động</span>
+                            {% else %}
+                                <span class="status-badge status-danger">Đã khóa</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light border" type="button" data-bs-toggle="dropdown">
+                                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                                    <li><a class="dropdown-item py-2" href="{% url 'admin_generic_edit' 'users' user.pk %}"><i class="fa-solid fa-pen-to-square me-2 text-primary"></i> Chỉnh sửa thông tin</a></li>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">Không tìm thấy người dùng nào</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% with page_obj=users %}
+            {% include "admin/pagination.html" %}
+        {% endwith %}
+    </div>
+</div>
+{% endblock %}

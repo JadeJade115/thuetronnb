@@ -19,7 +19,9 @@
 
                 <div style="margin-bottom: 15px;">
                     <label style="font-size: 14px; color: #555; margin-bottom: 5px; display: block;">Số điện thoại</label>
-                    <input type="text" name="phone" placeholder="Nhập số điện thoại" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; background: #f0f3f7;">
+                    <input type="tel" name="phone" placeholder="Nhập số điện thoại (10 chữ số)" required 
+                           maxlength="10" pattern="[0-9]{10}" title="Số điện thoại phải gồm đúng 10 chữ số"
+                           style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; background: #f0f3f7;">
                 </div>
 
                 <div style="margin-bottom: 15px;">

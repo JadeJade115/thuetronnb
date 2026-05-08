@@ -1,0 +1,75 @@
+{% extends 'admin/base_admin_custom.html' %}
+{% load static %}
+
+{% block content %}
+<div class="custom-card">
+    <div class="card-header-custom">
+        <h5>{{ title }}</h5>
+    </div>
+    <div class="card-body-custom">
+        <div class="table-responsive">
+            <table class="table custom-table">
+                <thead>
+                    <tr>
+                        <th>Mã LH</th>
+                        <th>Họ tên</th>
+                        <th>Email</th>
+                        <th>Tiêu đề</th>
+                        <th>Nội dung</th>
+                        <th>Ngày gửi</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in contacts %}
+                    <tr>
+                        <td><span class="badge-id">{{ c.contactid }}</span></td>
+                        <td><b>{{ c.fullname }}</b></td>
+                        <td>{{ c.email }}</td>
+                        <td>{{ c.subject }}</td>
+                        <td><div style="max-width: 250px; font-size: 13px;">{{ c.message }}</div></td>
+                        <td>{{ c.createat|date:"H:i d/m/Y" }}</td>
+                        <td>
+                            {% if c.status == 0 %}
+                                <span class="status-badge status-warning">Mới</span>
+                            {% else %}
+                                <span class="status-badge status-success">Đã phản hồi</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if c.status == 0 %}
+                                <a href="{% url 'admin_contact_handle' c.contactid %}" class="btn btn-sm btn-primary" title="Đánh dấu đã phản hồi">
+                                    <i class="fa-solid fa-check"></i> Xong
+                                </a>
+                            {% else %}
+                                <span class="text-muted small italic">Đã xử lý</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">Không có yêu cầu liên hệ nào.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge-id { 
+        background: #f1f5f9; 
+        padding: 4px 8px; 
+        font-weight: 700; 
+        font-family: 'Courier New', Courier, monospace;
+        color: #475569;
+        font-size: 0.85rem;
+    }
+    .custom-table tbody td {
+        vertical-align: middle;
+    }
+    .italic { font-style: italic; }
+</style>
+{% endblock %}

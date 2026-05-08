@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="contact-page-wrapper">
+    <div class="container">
+        <div class="contact-header text-center">
+            <h1>Liên hệ với Stay<span>Hub</span></h1>
+            <p>Chúng tôi luôn sẵn sàng lắng nghe và hỗ trợ bạn 24/7</p>
+        </div>
+
+        <div class="contact-grid">
+            <!-- Thông tin liên hệ -->
+            <div class="contact-info-sidebar">
+                <div class="info-card">
+                    <div class="icon-box"><i class="fas fa-phone-alt"></i></div>
+                    <div class="text-box">
+                        <h4>Hotline hỗ trợ</h4>
+                        <p>0999 999 999</p>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <div class="icon-box"><i class="fas fa-envelope"></i></div>
+                    <div class="text-box">
+                        <h4>Email liên hệ</h4>
+                        <p>support@stayhub.vn</p>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <div class="icon-box"><i class="fas fa-map-marker-alt"></i></div>
+                    <div class="text-box">
+                        <h4>Trụ sở chính</h4>
+                        <p>Cầu Giấy, Hà Nội, Việt Nam</p>
+                    </div>
+                </div>
+
+                <div class="social-connect">
+                    <h4>Kết nối với chúng tôi</h4>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="#"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form liên hệ -->
+            <div class="contact-form-card">
+                <h3>Gửi tin nhắn cho chúng tôi</h3>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> Họ và tên</label>
+                            <input type="text" name="fullname" placeholder="Nhập họ tên của bạn" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email</label>
+                            <input type="email" name="email" placeholder="Địa chỉ email" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> Tiêu đề</label>
+                        <input type="text" name="subject" placeholder="Bạn cần hỗ trợ về vấn đề gì?" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-comment-alt"></i> Nội dung tin nhắn</label>
+                        <textarea name="message" rows="6" placeholder="Mô tả chi tiết nội dung cần trao đổi..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit-contact">
+                        GỬI YÊU CẦU <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .contact-page-wrapper {
+        background-color: #f8fbfb;
+        padding: 60px 0;
+        min-height: 80vh;
+    }
+    .contact-header {
+        margin-bottom: 50px;
+    }
+    .contact-header h1 {
+        color: #003366;
+        font-weight: 800;
+        font-size: 2.5rem;
+    }
+    .contact-header h1 span { color: #00cba9; }
+    .contact-header p { color: #666; font-size: 1.1rem; }
+
+    .contact-grid {
+        display: grid;
+        grid-template-columns: 350px 1fr;
+        gap: 30px;
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    /* Sidebar Info */
+    .contact-info-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    .info-card {
+        background: #fff;
+        padding: 25px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+        transition: 0.3s;
+    }
+    .info-card:hover { transform: translateY(-5px); }
+    .icon-box {
+        width: 50px;
+        height: 50px;
+        background: rgba(0, 203, 169, 0.1);
+        color: #00cba9;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+    .text-box h4 { margin: 0; font-size: 15px; color: #666; }
+    .text-box p { margin: 2px 0 0; font-weight: 700; color: #003366; font-size: 16px; }
+
+    .social-connect {
+        margin-top: 20px;
+        padding: 25px;
+    }
+    .social-connect h4 { color: #003366; font-size: 16px; margin-bottom: 15px; }
+    .social-icons { display: flex; gap: 15px; }
+    .social-icons a {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #fff;
+        color: #003366;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        transition: 0.3s;
+    }
+    .social-icons a:hover { background: #00cba9; color: #fff; }
+
+    /* Form Card */
+    .contact-form-card {
+        background: #fff;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.04);
+    }
+    .contact-form-card h3 {
+        color: #003366;
+        font-weight: 700;
+        margin-bottom: 30px;
+        font-size: 22px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-weight: 600; color: #444; margin-bottom: 8px; font-size: 14px; }
+    .form-group label i { color: #00cba9; margin-right: 5px; }
+    .form-group input, .form-group textarea {
+        width: 100%;
+        padding: 12px 18px;
+        border: 1px solid #eef2f6;
+        border-radius: 10px;
+        background: #fcfdfe;
+        outline: none;
+        transition: 0.3s;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+        border-color: #00cba9;
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(0, 203, 169, 0.05);
+    }
+    .btn-submit-contact {
+        width: 100%;
+        padding: 16px;
+        background: #003366;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    .btn-submit-contact:hover {
+        background: #00cba9;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 203, 169, 0.2);
+    }
+
+    @media (max-width: 992px) {
+        .contact-grid { grid-template-columns: 1fr; }
+        .contact-info-sidebar { order: 2; }
+        .contact-form-card { order: 1; }
+    }
+</style>
+{% endblock %}

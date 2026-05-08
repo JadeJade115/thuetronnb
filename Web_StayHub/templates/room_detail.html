@@ -1,6 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
-{% load humanize %}
+{% load static humanize currency_filters %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'css/room_detail.css' %}">
@@ -34,16 +33,44 @@
             <!-- Thông tin chi tiết -->
             <div class="room-info-card">
                 <div class="room-title-tag">
-                    {% if room_post.priorityid.priorityid|cut:' ' != 'P01' %}
-                        <span class="vip-badge"><i class="fa fa-star"></i> {{ room_post.priorityid.priorityname|upper }}</span>
-                    {% endif %}
-                    <h1>{{ room_post.title }}</h1>
+                    <style>
+                        .pkg-PK_VIPNB { color: #E03C31 !important; }
+                        .pkg-PK_VIP1 { color: #ff0099 !important; }
+                        .pkg-PK_VIP2 { color: #f60 !important; }
+                        .pkg-PK_VIP3 { color: #0056b3 !important; }
+                    </style>
+
+                    {% with pid=room_post.priorityid.priorityid|cut:' ' %}
+                        {% if pid == 'P01' %}
+                            <span class="vip-badge" style="background: linear-gradient(90deg, #ff4d4d, #b30000); color: white;">
+                                <i class="fa fa-star"></i> {{ room_post.priorityid.priorityname|upper }}
+                            </span>
+                        {% elif pid == 'P02' %}
+                            <span class="vip-badge" style="background: linear-gradient(90deg, #ff0099, #cc007a); color: white;">
+                                <i class="fa fa-star"></i> {{ room_post.priorityid.priorityname|upper }}
+                            </span>
+                        {% elif pid == 'P03' %}
+                            <span class="vip-badge" style="background: linear-gradient(90deg, #ff9900, #e68a00); color: white;">
+                                <i class="fa fa-star"></i> {{ room_post.priorityid.priorityname|upper }}
+                            </span>
+                        {% elif pid == 'P04' %}
+                            <span class="vip-badge" style="background: linear-gradient(90deg, #0066cc, #004d99); color: white;">
+                                <i class="fa fa-star"></i> {{ room_post.priorityid.priorityname|upper }}
+                            </span>
+                        {% endif %}
+
+                        <h1 class="title-vip-custom pkg-{{ room_post.pkg_code }}">
+                            {{ room_post.title }}
+                        </h1>
+                    {% endwith %}
                 </div>
 
                 <div class="room-meta-highline">
-                    <span class="price">{{ room_post.price|floatformat:0|intcomma }} VNĐ/tháng</span>
+                    <span class="price">{{ room_post.price|currency }} VNĐ/tháng</span>
                     <span class="sep-dot">•</span>
                     <span class="area">{{ room_post.roomid.area }} m²</span>
+                    <span class="sep-dot">•</span>
+                    <span class="views"><i class="far fa-eye"></i> {{ room_post.viewcount|default:0 }} lượt xem</span>
                 </div>
 
                 <div class="room-attrs">
@@ -109,21 +136,26 @@
                 </div>
 
                 <div class="author-funcs">
-                    <button class="af-btn"><i class="fa fa-heart"></i> Lưu tin</button>
-                    <button class="af-btn"><i class="fa fa-share-nodes"></i> Chia sẻ</button>
-                    <button class="af-btn"><i class="fa fa-flag"></i> Báo xấu</button>
+                    <button id="savePostBtn" class="af-btn {% if is_saved %}active{% endif %}" onclick="toggleFavoriteDetail('{{ room_post.roompostid }}')">
+                        <i class="{% if is_saved %}fas{% else %}far{% endif %} fa-heart"></i>
+                        <span>{% if is_saved %}Đã lưu tin{% else %}Lưu tin{% endif %}</span>
+                    </button>
+                    <button class="af-btn" onclick="copyToClipboard()"><i class="fa fa-share-nodes"></i> Chia sẻ</button>
+                    <button class="af-btn" onclick="openReportModal()">
+                        <i class="fa fa-flag"></i> Báo xấu
+                    </button>
                 </div>
             </div>
 
             <!-- Tin đăng nổi bật khác -->
             <div class="side-widget">
                 <h4 class="sw-title">Tin đăng nổi bật khác</h4>
-                {% for r in related_posts %}
+                {% for r in featured_posts %}
                 <div class="sw-room">
-                    <img src="{% if r.roomid.image_set.all %}{{ r.roomid.image_set.all.0.imageurl }}{% else %}{% static 'images/no-image.png' %}{% endif %}" alt="tin liên quan">
+                    <img src="{% if r.roomid.images_set.all %}{{ r.roomid.images_set.all.0.imageurl }}{% else %}https://via.placeholder.com/150x100{% endif %}" alt="tin nổi bật">
                     <div>
-                        <div class="sw-room-price">{{ r.price|floatformat:0|intcomma }} VNĐ</div>
-                        <a href="{% url 'room_detail' r.roompostid|cut:' ' %}" class="sw-room-title">
+                        <div class="sw-room-price">{{ r.price|currency }} VNĐ</div>
+                        <a href="{% url 'room_detail' r.roompostid %}" class="sw-room-title">
                             {{ r.title|truncatechars:55 }}
                         </a>
                     </div>
@@ -152,6 +184,35 @@
         </div>
     </div>
 
+<!-- Modal Báo cáo -->
+<div id="reportModal" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000; justify-content:center; align-items:center;">
+    <div style="background:#fff; width:90%; max-width:450px; border-radius:12px; padding:25px; position:relative;">
+        <h3 style="margin-top:0; color:#333;">Báo cáo tin đăng</h3>
+        <p style="font-size:14px; color:#666;">Vui lòng cho chúng tôi biết vấn đề với tin đăng này.</p>
+        
+        <form action="{% url 'report_post' room_post.roompostid %}" method="POST">
+            {% csrf_token %}
+            <div style="margin-top:15px;">
+                <label style="display:block; margin-bottom:8px; font-weight:600;">Lý do báo cáo</label>
+                <select name="reason" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+                    <option value="">-- Chọn lý do --</option>
+                    <option value="Tin ảo, đã cho thuê">Tin ảo, đã cho thuê</option>
+                    <option value="Thông tin/hình ảnh không đúng thực tế">Thông tin/hình ảnh không đúng thực tế</option>
+                    <option value="Địa chỉ không đúng">Địa chỉ không đúng</option>
+                    <option value="Giá không đúng">Giá không đúng</option>
+                    <option value="Số điện thoại không liên lạc được">Số điện thoại không liên lạc được</option>
+                    <option value="Nội dung vi phạm pháp luật/thuần phong mỹ tục">Nội dung vi phạm pháp luật/thuần phong mỹ tục</option>
+                    <option value="Lý do khác">Lý do khác</option>
+                </select>
+            </div>
+            
+            <div style="margin-top:25px; display:flex; gap:10px;">
+                <button type="button" onclick="closeReportModal()" style="flex:1; padding:12px; border:1px solid #ddd; background:#fff; border-radius:8px; cursor:pointer;">Hủy</button>
+                <button type="submit" style="flex:1; padding:12px; border:none; background:#e63946; color:#fff; border-radius:8px; font-weight:700; cursor:pointer;">GỬI BÁO CÁO</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -172,6 +233,85 @@ document.addEventListener('DOMContentLoaded', function() {
         currentImg = (currentImg + dir + thumbs.length) % thumbs.length;
         const targetThumb = thumbs[currentImg];
         if (targetThumb) showImg(targetThumb.src, currentImg);
+    };
+
+    window.openReportModal = function() {
+        {% if not request.session.user_id %}
+            alert("Vui lòng đăng nhập để báo cáo tin đăng!");
+            window.location.href = "{% url 'login' %}";
+        {% else %}
+            document.getElementById('reportModal').style.display = 'flex';
+        {% endif %}
+    };
+
+    window.closeReportModal = function() {
+        document.getElementById('reportModal').style.display = 'none';
+    };
+
+    window.onclick = function(event) {
+        let modal = document.getElementById('reportModal');
+        if (event.target == modal) {
+            closeReportModal();
+        }
+    };
+
+    window.toggleFavoriteDetail = function(postId) {
+        fetch(`/toggle-favorite/${postId}/`, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            if (response.status === 401) {
+                alert("Vui lòng đăng nhập để lưu tin!");
+                window.location.href = "{% url 'login' %}";
+                return;
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data && data.hasOwnProperty('is_saved')) {
+                const btn = document.getElementById('savePostBtn');
+                if (!btn) return;
+
+                const icon = btn.querySelector('i');
+                const text = btn.querySelector('span');
+
+                if (data.is_saved) {
+                    btn.classList.add('active');
+                    if (icon) {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                    }
+                    if (text) text.innerText = "Đã lưu tin";
+                } else {
+                    btn.classList.remove('active');
+                    if (icon) {
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                    }
+                    if (text) text.innerText = "Lưu tin";
+                }
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    };
+    window.copyToClipboard = function() {
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+            alert("Đã sao chép liên kết vào bộ nhớ tạm!");
+        }).catch(err => {
+            console.error('Lỗi khi sao chép:', err);
+            // Fallback cho trình duyệt cũ
+            const dummy = document.createElement('input');
+            document.body.appendChild(dummy);
+            dummy.value = url;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            alert("Đã sao chép liên kết!");
+        });
     };
 });
 </script>

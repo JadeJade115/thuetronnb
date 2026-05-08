@@ -106,7 +106,9 @@
         {% endfor %}
     </div>
 
-    ...
+    {% with page_obj=history_list %}
+        {% include "pagination_user.html" %}
+    {% endwith %}
 </div>
 
 <script>

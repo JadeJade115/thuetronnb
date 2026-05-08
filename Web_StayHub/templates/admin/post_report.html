@@ -1,66 +1,86 @@
-{% extends "admin/base_site.html" %}
+{% extends "admin/base_admin_custom.html" %}
+
+{% block title %}Thống kê Tin đăng | StayHub Admin{% endblock %}
+
 {% block content %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-lg-4 col-6">
-            <div class="small-box bg-info shadow-sm">
-                <div class="inner">
-                    <h3>{{ total_rooms|default:0 }}</h3>
-                    <p>Tổng số tin đăng</p>
-                </div>
-                <div class="icon"><i class="fas fa-home"></i></div>
+<div class="container-fluid p-0">
+    <!-- Header -->
+    <div class="mb-4">
+        <h4 class="fw-bold text-dark">Thống kê Tin đăng</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb" style="font-size: 12px;">
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Bảng điều khiển</a></li>
+                <li class="breadcrumb-item active">Thống kê Tin đăng</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-house"></i></div>
+                <div class="stat-title">Tổng số tin đăng</div>
+                <div class="stat-value">{{ total_rooms|default:0 }}</div>
+                <div class="stat-label">Dữ liệu toàn hệ thống</div>
             </div>
         </div>
-        <div class="col-lg-4 col-6">
-            <div class="small-box bg-success shadow-sm">
-                <div class="inner">
-                    <h3>{{ active_posts|default:0 }}</h3>
-                    <p>Tin đang hiển thị</p>
-                </div>
-                <div class="icon"><i class="fas fa-check-circle"></i></div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon text-success" style="background: rgba(21, 128, 61, 0.1);"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-title">Tin đang hiển thị</div>
+                <div class="stat-value">{{ active_posts|default:0 }}</div>
+                <div class="stat-label">Đã được phê duyệt</div>
             </div>
         </div>
-        <div class="col-lg-4 col-6">
-            <div class="small-box bg-warning shadow-sm">
-                <div class="inner">
-                    <h3 class="text-white">{{ pending_posts|default:0 }}</h3>
-                    <p class="text-white">Tin chờ phê duyệt</p>
-                </div>
-                <div class="icon"><i class="fas fa-clock"></i></div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon text-warning" style="background: rgba(234, 179, 8, 0.1);"><i class="fa-solid fa-clock"></i></div>
+                <div class="stat-title">Tin chờ phê duyệt</div>
+                <div class="stat-value">{{ pending_posts|default:0 }}</div>
+                <div class="stat-label">Cần xử lý ngay</div>
             </div>
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-md-12 mb-4">
-            <div class="card card-primary card-outline shadow-sm">
-                <div class="card-body py-2">
-                    <form method="GET" class="form-inline justify-content-center">
-                        <label class="mr-2">Giai đoạn:</label>
-                        <input type="date" name="start_date" value="{{ start_date }}" class="form-control mr-2">
-                        <input type="date" name="end_date" value="{{ end_date }}" class="form-control mr-2">
-                        <button type="submit" class="btn btn-primary shadow-sm px-4">Lọc dữ liệu</button>
-                    </form>
-                </div>
+    <!-- Filters -->
+    <div class="filter-section">
+        <form method="GET" class="row align-items-end g-3">
+            <div class="col-md-4">
+                <label class="form-label-custom">Từ ngày</label>
+                <input type="date" name="start_date" value="{{ start_date }}" class="form-control-custom">
             </div>
-        </div>
+            <div class="col-md-4">
+                <label class="form-label-custom">Đến ngày</label>
+                <input type="date" name="end_date" value="{{ end_date }}" class="form-control-custom">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn-custom w-100">Áp dụng bộ lọc</button>
+            </div>
+        </form>
+    </div>
 
-        <div class="col-md-7">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white"><h3 class="card-title text-bold"><i class="fas fa-chart-line mr-1"></i>Tin đăng theo ngày</h3></div>
-                <div class="card-body">
+    <!-- Charts -->
+    <div class="row g-4">
+        <div class="col-md-8">
+            <div class="custom-card h-100">
+                <div class="card-header-custom">
+                    <h5>Biểu đồ tăng trưởng tin đăng</h5>
+                    <div class="badge bg-light text-dark text-uppercase" style="font-size: 10px;">7 ngày gần nhất</div>
+                </div>
+                <div class="card-body-custom">
                     <canvas id="growthChart" style="height: 350px;"></canvas>
                 </div>
             </div>
         </div>
-
-        <div class="col-md-5">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white text-center"><h3 class="card-title text-bold"><i class="fas fa-chart-pie mr-1"></i> Cơ cấu danh mục (%)</h3></div>
-                <div class="card-body">
+        <div class="col-md-4">
+            <div class="custom-card h-100">
+                <div class="card-header-custom">
+                    <h5>Cơ cấu danh mục</h5>
+                </div>
+                <div class="card-body-custom">
                     <canvas id="categoryChart" style="height: 350px;"></canvas>
                 </div>
             </div>
@@ -70,9 +90,7 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        Chart.register(ChartDataLabels);
-
-        // --- Line Chart: Tăng trưởng ---
+        // --- Growth Chart ---
         const growthLabels = [{% for item in growth_stats %}"{{ item.date|date:'d/m' }}",{% endfor %}];
         const growthData = [{% for item in growth_stats %}{{ item.count }},{% endfor %}];
 
@@ -81,39 +99,39 @@
             data: {
                 labels: growthLabels,
                 datasets: [{
-                    label: 'Số tin mới',
+                    label: 'Tin đăng mới',
                     data: growthData,
-                    borderColor: '#17a2b8',
-                    backgroundColor: 'rgba(23, 162, 184, 0.1)',
+                    borderColor: '#3056d3',
+                    backgroundColor: 'rgba(48, 86, 211, 0.1)',
                     fill: true,
-                    tension: 0.3,
-                    pointRadius: 5,
-                    pointBackgroundColor: '#17a2b8'
+                    tension: 0.4,
+                    pointRadius: 6,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#3056d3',
+                    pointBorderWidth: 2
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { datalabels: { display: false } },
+                plugins: { legend: { display: false } },
                 scales: {
-                    y: {
-                        beginAtZero: true, // Luôn bắt đầu từ số 0
-                        ticks: {
-                            stepSize: 1,      // Khoảng cách giữa các vạch chia là 1
-                            precision: 0,     // Không lấy số thập phân
-                            callback: function(value) {
-                                if (value % 1 === 0) { return value; } // Chỉ hiện số nguyên
-                            }
-                        }
+                    y: { 
+                        beginAtZero: true,
+                        grid: { borderDash: [5, 5], color: '#e2e8f0' },
+                        ticks: { stepSize: 1, color: '#64748b' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#64748b' }
                     }
                 }
             }
         });
 
-        // --- Doughnut Chart: Danh mục ---
-        const catLabels = [{% for item in category_stats %}"{{ item.categoryid__name }}".trim(),{% endfor %}];
+        // --- Category Chart ---
+        const catLabels = [{% for item in category_stats %}"{{ item.roomid__categoryid__name }}".trim(),{% endfor %}];
         const catData = [{% for item in category_stats %}{{ item.count }},{% endfor %}];
-        const totalCat = catData.reduce((a, b) => a + b, 0);
 
         new Chart(document.getElementById('categoryChart'), {
             type: 'doughnut',
@@ -121,42 +139,26 @@
                 labels: catLabels,
                 datasets: [{
                     data: catData,
-                    backgroundColor: ['#28a745', '#ffc107', '#dc3545', '#17a2b8', '#6610f2'],
-                    hoverOffset: 10
+                    backgroundColor: ['#3056d3', '#13c296', '#f87171', '#fbbf24', '#818cf8'],
+                    borderWidth: 0,
+                    hoverOffset: 15
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                layout: { padding: 20 },
                 plugins: {
                     legend: {
                         position: 'bottom',
                         labels: {
-                            padding: 15,
                             usePointStyle: true,
-                            // Hiển thị: Tên: Số lượng (Phần trăm)
-                            generateLabels: function(chart) {
-                                const data = chart.data;
-                                return data.labels.map((label, i) => {
-                                    const value = data.datasets[0].data[i];
-                                    const pct = ((value / totalCat) * 100).toFixed(1) + '%';
-                                    return {
-                                        text: `${label}: ${value} tin (${pct})`,
-                                        fillStyle: data.datasets[0].backgroundColor[i],
-                                        strokeStyle: data.datasets[0].backgroundColor[i],
-                                        lineWidth: 0, index: i
-                                    };
-                                });
-                            }
+                            padding: 20,
+                            color: '#334155',
+                            font: { size: 12, weight: '500' }
                         }
-                    },
-                    datalabels: {
-                        color: '#fff',
-                        font: { weight: 'bold', size: 14 },
-                        formatter: (value) => value // Hiện số lượng trực tiếp trên biểu đồ
                     }
-                }
+                },
+                cutout: '70%'
             }
         });
     });

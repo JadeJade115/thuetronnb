@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load currency_filters %}
 
 {% block content %}
 <style>
@@ -128,22 +129,25 @@
             </div>
         </div>
 
-        <!-- Tabs quản lý -->
+        <!-- Tabs quản lý (6 Tab đồng bộ) -->
         <div class="management-tabs">
-            <a href="?tab=displaying" class="tab-item {% if current_tab == 'displaying' or not current_tab %}active{% endif %}">
-                ĐANG HIỂN THỊ ({{ displaying_count|default:0 }})
+            <a href="?tab=1" class="tab-item {% if current_tab == '1' or not current_tab %}active{% endif %}">
+                <i class="fa-solid fa-circle-check" style="color: #10b981;"></i> ĐANG HIỂN THỊ ({{ displaying_count|default:0 }})
             </a>
-            <a href="?tab=expired" class="tab-item {% if current_tab == 'expired' %}active{% endif %}">
-                HẾT HẠN ({{ expired_count|default:0 }})
+            <a href="?tab=3" class="tab-item {% if current_tab == '3' %}active{% endif %}">
+                <i class="fa-solid fa-credit-card" style="color: #f59e0b;"></i> CẦN THANH TOÁN ({{ payment_count|default:0 }})
             </a>
-            <a href="?tab=rejected" class="tab-item {% if current_tab == 'rejected' %}active{% endif %}">
-                BỊ TỪ CHỐI ({{ rejected_count|default:0 }})
+            <a href="?tab=4" class="tab-item {% if current_tab == '4' %}active{% endif %}">
+                <i class="fa-solid fa-clock" style="color: #ef4444;"></i> HẾT HẠN ({{ expired_count|default:0 }})
             </a>
-            <a href="?tab=pending" class="tab-item {% if current_tab == 'pending' %}active{% endif %}">
-                CẦN THANH TOÁN ({{ pending_count|default:0 }})
+            <a href="?tab=5" class="tab-item {% if current_tab == '5' %}active{% endif %}">
+                <i class="fa-solid fa-file-pen" style="color: #6b7280;"></i> TIN NHÁP ({{ draft_count|default:0 }})
             </a>
-            <a href="?tab=waiting" class="tab-item {% if current_tab == 'waiting' %}active{% endif %}">
-                CHỜ DUYỆT ({{ waiting_count|default:0 }})
+            <a href="?tab=0" class="tab-item {% if current_tab == '0' %}active{% endif %}">
+                <i class="fa-solid fa-eye-slash" style="color: #4b5563;"></i> ĐÃ ẨN ({{ hidden_count|default:0 }})
+            </a>
+            <a href="?tab=history" class="tab-item {% if current_tab == 'history' %}active{% endif %}">
+                <i class="fa-solid fa-clock-rotate-left" style="color: #3b82f6;"></i> LỊCH SỬ ({{ history_count|default:0 }})
             </a>
         </div>
 
@@ -163,7 +167,7 @@
 
             {% with first_image=post.roomid.images_set.all.0 %}
                 {% if first_image %}
-                    <img src="{{ first_image.imageurl.url }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                    <img src="{{ first_image.imageurl }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
                 {% else %}
                     <div style="width: 100%; height: 100%; background: #f1f5f9; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; color: #94a3b8; font-size: 12px;">
                         <i class="fa-solid fa-image" style="font-size: 24px; margin-bottom: 5px;"></i>
@@ -177,7 +181,7 @@
             <div>
                 <h4 style="margin: 0 0 8px; color: #1a202c; font-size: 18px; font-weight: 700;">{{ post.title }}</h4>
                 <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 8px;">
-                    <span style="color: #ff642b; font-weight: 800; font-size: 17px;">{{ post.price|floatformat:0 }} đ/tháng</span>
+                    <span style="color: #ff642b; font-weight: 800; font-size: 17px;">{{ post.price|currency }} đ/tháng</span>
                     <span style="font-size: 13px; color: #64748b; background: #f1f5f9; padding: 2px 8px; border-radius: 4px;">{{ post.roomid.area }} m²</span>
                 </div>
                 <p style="font-size: 13px; color: #64748b; margin: 0;">
@@ -190,7 +194,7 @@
             </div>
 
             <div style="margin-top: 15px; display: flex; gap: 12px; align-items: center;">
-                {% if current_tab == 'pending' %}
+                {% if current_tab == '3' %}
                     <a href="{% url 'room_post_payment' post.roompostid %}"
                        style="background: #ff642b; color: white; padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; text-decoration: none; transition: 0.3s;">
                        <i class="fa-solid fa-credit-card" style="margin-right: 6px;"></i>Thanh toán ngay
@@ -199,16 +203,50 @@
 
                 <a href="{% url 'room_post_detail' post.roompostid %}"
                    style="text-decoration: none; color: #3b82f6; font-size: 14px; font-weight: 600; border: 1px solid #3b82f6; padding: 7px 18px; border-radius: 8px; transition: 0.2s;">
-                   Xem chi tiết
+                   Xem
                 </a>
 
+                <a href="{% url 'edit_room_post' post.roompostid %}"
+                   style="text-decoration: none; color: #10b981; font-size: 14px; font-weight: 600; border: 1px solid #10b981; padding: 7px 18px; border-radius: 8px; transition: 0.2s;">
+                   Sửa
+                </a>
+
+                {% if post.status == 1 %}
+                <a href="{% url 'toggle_visibility' post.roompostid %}" 
+                   onclick="return confirm('Bạn có chắc chắn muốn ẩn tin này? Tin sẽ không hiển thị với người khác.');"
+                   style="text-decoration: none; color: #64748b; font-size: 14px; font-weight: 600; border: 1px solid #64748b; padding: 7px 18px; border-radius: 8px; transition: 0.2s;">
+                   Ẩn tin
+                </a>
+                {% elif post.status == 0 %}
+                <a href="{% url 'toggle_visibility' post.roompostid %}" 
+                   style="text-decoration: none; color: #3b82f6; font-size: 14px; font-weight: 600; border: 1px solid #3b82f6; padding: 7px 18px; border-radius: 8px; transition: 0.2s;">
+                   Hiện tin
+                </a>
+                {% endif %}
+
+                <a href="{% url 'delete_room_post' post.roompostid %}" 
+                   onclick="return confirm('Bạn có chắc chắn muốn xóa tin này không?');"
+                   style="text-decoration: none; color: #ef4444; font-size: 14px; font-weight: 600; border: 1px solid #ef4444; padding: 7px 18px; border-radius: 8px; transition: 0.2s;">
+                   Xóa
+                </a>
+
+                {% if current_tab == 'history' %}
+                    <a href="{% url 'post_room' %}?repost_id={{ post.roompostid }}"
+                       style="text-decoration: none; color: #f60; font-size: 14px; font-weight: 600; border: 1px solid #f60; padding: 7px 18px; border-radius: 8px; transition: 0.2s;">
+                       <i class="fa-solid fa-rotate-right" style="margin-right: 6px;"></i>Đăng lại
+                    </a>
+                {% endif %}
+
                 <span style="margin-left: auto; font-size: 12px; color: #94a3b8;">
-                    <i class="fa-solid fa-eye" style="margin-right: 4px;"></i>{{ post.views|default:0 }} lượt xem
+                    <i class="fa-solid fa-eye" style="margin-right: 4px;"></i>{{ post.viewcount|default:0 }} lượt xem
                 </span>
             </div>
         </div>
     </div>
     {% endfor %}
+    {% with page_obj=posts %}
+        {% include "pagination_user.html" %}
+    {% endwith %}
 </div>
             {% else %}
                 <div class="empty-state">

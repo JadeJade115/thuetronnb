@@ -156,7 +156,7 @@
         <div class="card-panel">
             <h2>Hồ sơ của tôi</h2>
 
-            <form action="{% url 'user_profile' %}" method="POST" class="edit-form">
+            <form action="{% url 'user_profile' %}" method="POST" enctype="multipart/form-data" class="edit-form">
                 {% csrf_token %}
 
                 <div class="form-grid">
@@ -165,22 +165,23 @@
                         <input type="text" value="{{ user_obj.username }}" class="readonly-field" readonly>
                     </div>
                     <div class="form-group">
-                        <label>Email</label>
-                        <input type="email" name="email" value="{{ user_obj.email }}">
+                        <label>Email <span style="color: red;">*</span></label>
+                        <input type="email" name="email" value="{{ user_obj.email }}" required>
                     </div>
 
                     <div class="form-group">
-                        <label>Họ và tên</label>
-                        <input type="text" name="fullname" value="{{ user_obj.fullname }}">
+                        <label>Họ và tên <span style="color: red;">*</span></label>
+                        <input type="text" name="fullname" value="{{ user_obj.fullname }}" required>
                     </div>
                     <div class="form-group">
-                        <label>Số điện thoại</label>
-                        <input type="text" name="phone" value="{{ user_obj.phone }}">
+                        <label>Số điện thoại <span style="color: red;">*</span></label>
+                        <input type="tel" name="phone" value="{{ user_obj.phone|cut:' ' }}" required 
+                               pattern="[0-9]{10,15}" title="Số điện thoại phải là số và có từ 10 đến 15 chữ số">
                     </div>
 
                     <div class="form-group full-width">
                         <label>Địa chỉ</label>
-                        <textarea name="address" rows="3">{{ user_obj.address|default_if_none:"" }}</textarea>
+                        <textarea name="address" rows="3" placeholder="Nhập địa chỉ của bạn...">{{ user_obj.address|default_if_none:"" }}</textarea>
                     </div>
 
                     <div class="form-group">
@@ -190,6 +191,11 @@
                     <div class="form-group">
                         <label>Trạng thái tài khoản</label>
                         <input type="text" value="{% if user_obj.status == 1 %}Đang hoạt động{% else %}Bị khóa{% endif %}" class="readonly-field" readonly>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Thay đổi ảnh đại diện</label>
+                        <input type="file" name="avatar" accept="image/*" style="padding: 10px;">
+                        <small class="text-muted">Định dạng hỗ trợ: JPG, PNG, GIF. Kích thước khuyến nghị: 1:1.</small>
                     </div>
                 </div>
 

@@ -1,0 +1,44 @@
+{% extends "admin/base_admin_custom.html" %}
+{% block title %}Quản lý Phòng | StayHub Admin{% endblock %}
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="mb-4 d-flex justify-content-between">
+        <h4 class="fw-bold text-dark">Quản lý Phòng</h4>
+        <!-- Nút Thêm mới đã được ẩn theo yêu cầu -->
+    </div>
+    <div class="custom-card">
+        <div class="table-responsive">
+            <table class="table custom-table mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Vị trí</th>
+                        <th>Diện tích</th>
+                        <th>Danh mục</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for room in rooms %}
+                    <tr>
+                        <td class="fw-bold">#{{ room.roomid }}</td>
+                        <td>
+                            <div class="fw-bold">{{ room.district }}, {{ room.city }}</div>
+                            <div class="small text-muted">{{ room.street }}</div>
+                        </td>
+                        <td>{{ room.area }} m²</td>
+                        <td><span class="badge bg-light text-dark border">{{ room.categoryid.name }}</span></td>
+                        <td class="text-end">
+                            <a href="{% url 'admin_generic_edit' 'rooms' room.pk %}" class="btn btn-sm btn-light border" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% with page_obj=rooms %}
+        {% include "admin/pagination.html" %}
+    {% endwith %}
+</div>
+{% endblock %}

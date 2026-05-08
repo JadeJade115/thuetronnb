@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static currency_filters %}
 
 {% block content %}
 <style>
@@ -48,7 +48,7 @@
                     {{ item.roompostid.title|upper }}
                 </a>
                 <div class="item-price">
-                    {{ item.roompostid.price_display|default:item.roompostid.price }} VND/tháng
+                    {{ item.roompostid.price|currency }} VND/tháng
                 </div>
 
                 <div class="item-info-footer">
@@ -73,6 +73,10 @@
         </div>
         {% endfor %}
     </div>
+
+    {% with page_obj=saved_list %}
+        {% include "pagination_user.html" %}
+    {% endwith %}
 </div>
 
 <script>

@@ -1,0 +1,314 @@
+{% extends "admin/base_admin_custom.html" %}
+
+{% block title %}{{ title }} | StayHub Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0 animate-fade-in">
+    <!-- Header Section -->
+    <div class="mb-4 d-flex justify-content-between align-items-end">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">{{ title }}</h3>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0" style="font-size: 13px;">
+                    <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}" class="text-decoration-none text-primary">Bảng điều khiển</a></li>
+                    <li class="breadcrumb-item active text-muted">{{ model_display_name }}</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="javascript:history.back()" class="btn btn-link text-decoration-none text-muted p-0 mb-1">
+            <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="form-container shadow-sm border-0">
+                <div class="form-header">
+                    <div class="d-flex align-items-center">
+                        <div class="header-icon me-3">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold text-white">Thông tin chi tiết</h5>
+                            <small class="text-white-50">Vui lòng kiểm tra kỹ các thông tin trước khi lưu</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-body p-4 p-lg-5 bg-white">
+                    <form method="POST" enctype="multipart/form-data" class="needs-validation">
+                        {% csrf_token %}
+                        
+                        <div class="row g-4">
+                            {% for info in readonly_info %}
+                            <div class="col-md-6">
+                                <div class="form-group-custom">
+                                    <label class="label-custom">{{ info.label }}</label>
+                                    <div class="input-group-modern">
+                                        <div class="form-control bg-light border-0 rounded-0 py-2 px-3 text-muted" style="height: auto; min-height: 45px; display: flex; align-items: center;">
+                                            <i class="fa-solid fa-lock me-2 small"></i> {{ info.value }}
+                                        </div>
+                                    </div>
+                                    <small class="text-muted" style="font-size: 11px;">Trường này không được phép chỉnh sửa</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                            {% for field in form %}
+                            <div class="{% if field.field.widget.input_type == 'textarea' %}col-12{% else %}col-md-6{% endif %}">
+                                <div class="form-group-custom">
+                                    <label class="label-custom" for="{{ field.id_for_label }}">
+                                        {{ field.label }} {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                    </label>
+                                    
+                                    <div class="input-group-modern">
+                                        <span class="input-icon">
+                                            {% if 'giá' in field.label|lower or 'số tiền' in field.label|lower or 'price' in field.label|lower %}
+                                                <i class="fa-solid fa-money-bill-wave"></i>
+                                            {% elif 'ngày' in field.label|lower or 'thời gian' in field.label|lower %}
+                                                <i class="fa-solid fa-calendar-days"></i>
+                                            {% elif 'tên' in field.label|lower or 'họ' in field.label|lower %}
+                                                <i class="fa-solid fa-user"></i>
+                                            {% elif 'mô tả' in field.label|lower or 'ghi chú' in field.label|lower %}
+                                                <i class="fa-solid fa-file-lines"></i>
+                                            {% elif 'mã' in field.label|lower or 'id' in field.label|lower %}
+                                                <i class="fa-solid fa-hashtag"></i>
+                                            {% elif 'trạng thái' in field.label|lower %}
+                                                <i class="fa-solid fa-circle-info"></i>
+                                            {% elif 'phone' in field.label|lower or 'điện thoại' in field.label|lower %}
+                                                <i class="fa-solid fa-phone"></i>
+                                            {% elif 'email' in field.label|lower %}
+                                                <i class="fa-solid fa-envelope"></i>
+                                            {% else %}
+                                                <i class="fa-solid fa-pen-nib"></i>
+                                            {% endif %}
+                                        </span>
+                                        {{ field }}
+                                    </div>
+                                    
+                                    {% if field.help_text %}
+                                        <div class="form-text-custom">{{ field.help_text }}</div>
+                                    {% endif %}
+                                    {% if field.errors %}
+                                        {% for error in field.errors %}
+                                            <div class="error-feedback"><i class="fa-solid fa-circle-exclamation me-1"></i> {{ error }}</div>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        {% if model_name == 'posts' or model_name == 'rooms' %}
+                        <!-- Image Management Section -->
+                        <div class="mt-5 pt-4 border-top">
+                            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-images me-2"></i>QUẢN LÝ HÌNH ẢNH</h6>
+                            
+                            <!-- Existing Images -->
+                            <div class="row g-3 mb-4">
+                                {% for img in room_images %}
+                                <div class="col-6 col-md-3 col-lg-2">
+                                    <div class="position-relative border shadow-sm" style="height: 100px;">
+                                        <img src="{% if 'http' in img.imageurl or img.imageurl|slice:':7' == '/media/' %}{{ img.imageurl }}{% else %}/media/{{ img.imageurl }}{% endif %}" 
+                                             class="w-100 h-100" style="object-fit: cover;">
+                                        <a href="{% url 'admin_delete_image' img.pk %}" 
+                                           class="btn btn-danger btn-sm position-absolute top-0 end-0 p-1 rounded-0" 
+                                           title="Xóa ảnh" style="opacity: 0.8;"
+                                           onclick="return confirm('Bạn có chắc muốn xóa ảnh này?')">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Upload New Images -->
+                            <div class="form-group-custom">
+                                <label class="label-custom">TẢI LÊN ẢNH MỚI (Tối đa 6 ảnh tổng cộng)</label>
+                                <input type="file" name="new_images" class="form-control rounded-0" multiple accept="image/*">
+                                <small class="text-muted">Bạn có thể chọn nhiều ảnh cùng lúc.</small>
+                            </div>
+                        </div>
+
+                        {% if is_add %}
+                        <!-- Post Options -->
+                        <div class="mt-4 p-3 bg-light border-start border-primary border-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="use_packet" name="use_packet">
+                                <label class="form-check-label fw-bold text-dark" for="use_packet">
+                                    Đăng tin sử dụng gói tin đã mua
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-1">Nếu chọn, tin sẽ được hiển thị ngay. Nếu không, tin sẽ chuyển vào mục "Cần thanh toán".</small>
+                        </div>
+                        {% elif model_name == 'users' %}
+                        <!-- User Avatar Management -->
+                        <div class="mt-5 pt-4 border-top">
+                            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-user-gear me-2"></i>QUẢN LÝ ẢNH ĐẠI DIỆN</h6>
+                            
+                            <div class="d-flex align-items-center gap-4 mb-4">
+                                <div class="avatar-preview border shadow-sm p-1" style="width: 100px; height: 100px;">
+                                    <img src="{% if instance.avatar %}{{ instance.avatar }}{% else %}https://i.pravatar.cc/100?u={{ instance.userid }}{% endif %}" 
+                                         class="w-100 h-100 object-fit-cover" id="avatar-img-preview">
+                                </div>
+                                <div class="flex-grow-1">
+                                    <label class="label-custom">TẢI LÊN ẢNH MỚI</label>
+                                    <input type="file" name="avatar_file" class="form-control rounded-0" accept="image/*" 
+                                           onchange="document.getElementById('avatar-img-preview').src = window.URL.createObjectURL(this.files[0])">
+                                    <small class="text-muted">Ảnh sẽ được cập nhật ngay sau khi bạn nhấn "Lưu thông tin".</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endif %}
+
+                        <div class="form-footer mt-5 pt-4 border-top d-flex justify-content-end gap-3">
+                            <a href="javascript:history.back()" class="btn btn-outline-secondary px-4 fw-bold rounded-0">
+                                <i class="fa-solid fa-xmark me-2"></i>HỦY BỎ
+                            </a>
+                            <button type="submit" class="btn btn-primary px-5 fw-bold rounded-0 shadow-sm">
+                                <i class="fa-solid fa-check me-2"></i>LƯU THÔNG TIN
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tổng thể container Form */
+    .form-container {
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid #edf2f7;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        padding: 1.5rem 2rem;
+    }
+
+    .header-icon {
+        width: 45px;
+        height: 45px;
+        background: rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: #fff;
+    }
+
+    /* Custom Label */
+    .label-custom {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Input Group Modern */
+    .input-group-modern {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 15px;
+        color: #94a3b8;
+        font-size: 14px;
+        z-index: 10;
+        pointer-events: none;
+    }
+
+    /* Styling cho các ô nhập liệu của Django Form */
+    .input-group-modern input, 
+    .input-group-modern select, 
+    .input-group-modern textarea {
+        display: block;
+        width: 100%;
+        padding: 12px 15px 12px 42px; /* Chừa chỗ cho icon bên trái */
+        font-size: 14px;
+        color: #1e293b;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0 !important;
+        transition: all 0.2s ease;
+    }
+
+    .input-group-modern textarea {
+        padding-left: 42px;
+        min-height: 120px;
+    }
+
+    /* Checkbox styling */
+    .input-group-modern input[type="checkbox"] {
+        width: auto;
+        padding: 0;
+        margin-left: 0;
+    }
+
+    /* Hiệu ứng Focus */
+    .input-group-modern input:focus, 
+    .input-group-modern select:focus, 
+    .input-group-modern textarea:focus {
+        background-color: #fff;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+        outline: none;
+    }
+
+    .input-group-modern input:focus + .input-icon {
+        color: #2563eb;
+    }
+
+    /* Error & Help Text */
+    .form-text-custom {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .error-feedback {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #ef4444;
+        font-weight: 500;
+    }
+
+    /* Animations */
+    .animate-fade-in {
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Nút bấm */
+    .btn-primary {
+        background-color: #2563eb;
+        border-color: #2563eb;
+    }
+    .btn-primary:hover {
+        background-color: #1d4ed8;
+        border-color: #1d4ed8;
+        transform: translateY(-1px);
+    }
+    
+    /* Responsive adjustment */
+    @media (max-width: 768px) {
+        .form-body {
+            padding: 1.5rem !important;
+        }
+    }
+</style>
+{% endblock %}

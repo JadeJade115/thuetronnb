@@ -1,0 +1,409 @@
+/* Admin Dashboard CSS - Modern & Square Corners */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --sidebar-width: 260px;
+    --sidebar-bg: #ffffff;
+    --main-bg: #f5f7fb;
+    --primary-blue: #3056d3;
+    --text-dark: #1c2434;
+    --text-gray: #64748b;
+    --border-color: #e2e8f0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--main-bg);
+    color: var(--text-dark);
+    overflow-x: hidden;
+}
+
+/* Force Square Corners */
+* {
+    border-radius: 0 !important;
+}
+
+/* Sidebar */
+#sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border-color);
+    z-index: 1000;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column; /* To allow menu to scroll while header stays */
+}
+
+.sidebar-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-menu {
+    padding: 20px 0;
+    flex: 1;
+    overflow-y: auto; /* Thêm thanh trượt cho admin menu */
+}
+
+/* Tùy chỉnh thanh trượt cho đẹp */
+.sidebar-menu::-webkit-scrollbar {
+    width: 5px;
+}
+.sidebar-menu::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+}
+
+.menu-item {
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    color: var(--text-gray);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+}
+
+.menu-item i {
+    margin-right: 12px;
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+}
+
+.menu-item:hover, .menu-item.active {
+    background-color: rgba(48, 86, 211, 0.05);
+    color: var(--primary-blue);
+    border-right: 3px solid var(--primary-blue);
+}
+
+.menu-section {
+    padding: 20px 24px 10px;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    letter-spacing: 0.05em;
+}
+
+/* Main Content */
+#content {
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+    min-height: 100vh;
+}
+
+/* Topbar */
+.topbar {
+    height: 70px;
+    background: #fff;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    padding: 0 30px;
+    justify-content: space-between;
+}
+
+.search-box {
+    position: relative;
+    width: 300px;
+}
+
+.search-box input {
+    background: #f4f7ff;
+    border: none;
+    padding: 10px 15px 10px 40px;
+    font-size: 0.9rem;
+    width: 100%;
+}
+
+.search-box i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-gray);
+}
+
+/* Stats Cards */
+.stat-card {
+    background: #fff;
+    padding: 24px;
+    border: 1px solid var(--border-color);
+    width: 100%;
+}
+
+/* ==========================================================================
+   JAZZMIN (DJANGO ADMIN) OVERRIDES
+   ========================================================================== */
+
+/* Sidebar Overrides - High Specificity */
+.main-sidebar, 
+.main-sidebar.sidebar-dark-primary,
+.main-sidebar.sidebar-dark-primary:before {
+    background-color: var(--sidebar-bg) !important;
+    width: var(--sidebar-width) !important;
+    border-right: 1px solid var(--border-color) !important;
+    box-shadow: none !important;
+}
+
+/* Sidebar Text and Icons */
+.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link,
+.sidebar-light-primary .nav-sidebar > .nav-item > .nav-link {
+    color: var(--text-gray) !important;
+    padding: 12px 24px !important;
+    font-weight: 600 !important;
+    font-size: 0.9rem !important;
+    border-radius: 0 !important;
+}
+
+.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link i,
+.sidebar-light-primary .nav-sidebar > .nav-item > .nav-link i {
+    color: var(--text-gray) !important;
+    margin-right: 12px !important;
+    width: 20px;
+    text-align: center;
+}
+
+/* Active State */
+.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
+.sidebar-light-primary .nav-sidebar > .nav-item > .nav-link.active {
+    background-color: rgba(48, 86, 211, 0.05) !important;
+    color: var(--primary-blue) !important;
+    border-right: 3px solid var(--primary-blue) !important;
+    box-shadow: none !important;
+}
+
+.sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active i,
+.sidebar-light-primary .nav-sidebar > .nav-item > .nav-link.active i {
+    color: var(--primary-blue) !important;
+}
+
+/* Brand Logo */
+.brand-link, .brand-link.navbar-brand {
+    background-color: #fff !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    padding: 20px 24px !important;
+    color: var(--primary-blue) !important;
+    height: 70px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.brand-link .brand-text {
+    color: var(--primary-blue) !important;
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Fix User Panel in Sidebar */
+.user-panel {
+    border-bottom: 1px solid var(--border-color) !important;
+    padding: 15px 24px !important;
+    margin-bottom: 10px !important;
+}
+
+.user-panel .info a {
+    color: var(--text-dark) !important;
+    font-weight: 700 !important;
+}
+
+.nav-sidebar .nav-header {
+    background: transparent !important;
+    color: #cbd5e1 !important;
+    padding: 20px 24px 10px !important;
+    font-size: 0.75rem !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+}
+
+/* Top Header */
+.main-header {
+    background-color: #fff !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    margin-left: var(--sidebar-width) !important;
+    padding: 0 15px !important;
+}
+
+.main-header .nav-link {
+    color: var(--text-gray) !important;
+}
+
+/* Content Area */
+.content-wrapper {
+    background-color: var(--main-bg) !important;
+    margin-left: var(--sidebar-width) !important;
+    padding: 20px !important;
+}
+
+.content-header {
+    padding: 15px 0 25px 0 !important;
+}
+
+.content-header h1 {
+    font-weight: 800 !important;
+    color: var(--text-dark) !important;
+    font-size: 1.75rem !important;
+}
+
+/* Buttons & Elements in List View */
+.btn-primary, .btn-info, .btn-success {
+    border-radius: 0 !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    font-size: 0.75rem !important;
+    letter-spacing: 0.05em !important;
+}
+
+select, input, .input-group-text {
+    border-radius: 0 !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+/* Breadcrumbs */
+.breadcrumb {
+    background: transparent !important;
+    padding: 0 !important;
+    font-size: 0.75rem !important;
+}
+
+.breadcrumb-item a {
+    color: var(--primary-blue) !important;
+}
+
+/* Fix for Square Corners on everything */
+.card, .info-box, .alert, .modal-content, .dropdown-menu {
+    border-radius: 0 !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.02) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    background: rgba(48, 86, 211, 0.1);
+    color: var(--primary-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 16px;
+}
+
+.stat-title {
+    color: var(--text-gray);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: var(--text-gray);
+    margin-top: 4px;
+}
+
+/* Custom Cards */
+.custom-card {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    margin-bottom: 24px;
+}
+
+.card-header-custom {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header-custom h5 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.card-body-custom {
+    padding: 24px;
+}
+
+/* Buttons */
+.btn-custom {
+    background: var(--primary-blue);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.btn-custom:hover {
+    background: #2646ac;
+    color: #fff;
+}
+
+/* Tables */
+.custom-table thead th {
+    background: #f9fafb;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-gray);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 15px 24px;
+}
+
+.custom-table tbody td {
+    padding: 15px 24px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+    color: var(--text-dark);
+}
+
+.status-badge {
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-success { background: #e6fffa; color: #047481; }
+.status-warning { background: #fffaf0; color: #9c4221; }
+.status-danger { background: #fff5f5; color: #9b2c2c; }
+
+/* Filter Section */
+.filter-section {
+    background: #fff;
+    padding: 24px;
+    border: 1px solid var(--border-color);
+    margin-bottom: 24px;
+}
+
+.form-label-custom {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-gray);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.form-control-custom {
+    background: #f4f7ff;
+    border: 1px solid var(--border-color);
+    padding: 10px 15px;
+    width: 100%;
+}

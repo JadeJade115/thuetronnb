@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static currency_filters %}
 
 {% block content %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -153,10 +153,18 @@
                         <td><span class="order-id">{{ item.paymentid|cut:" " }}</span></td>
                         <td class="text-muted">{{ item.paymentdate|date:"d/m/Y H:i" }}</td>
                         <td>
-                            <strong>{{ item.userpacketid.packageid.packagename }}</strong>
+                            <strong>
+                                {% if item.userpacketid %}
+                                    {{ item.userpacketid.packageid.packagename }}
+                                {% elif item.roompostid %}
+                                    {{ item.roompostid.priorityid.priorityname }}
+                                {% else %}
+                                    Giao dịch tin lẻ
+                                {% endif %}
+                            </strong>
                         </td>
                         <td class="text-end price-text">
-                            {{ item.amount|floatformat:0 }} đ
+                            {{ item.amount|currency }} đ
                         </td>
                         <td>
                             <i class="fa-solid fa-building-columns text-muted me-1"></i>

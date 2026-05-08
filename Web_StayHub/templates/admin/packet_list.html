@@ -1,0 +1,48 @@
+{% extends "admin/base_admin_custom.html" %}
+{% load static currency_filters %}
+
+{% block title %}Quản lý Gói tin | StayHub Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="fw-bold text-dark">Quản lý Gói dịch vụ</h4>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb" style="font-size: 12px;">
+                    <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}" class="text-decoration-none">Bảng điều khiển</a></li>
+                    <li class="breadcrumb-item active">Gói tin</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{% url 'admin_generic_add' 'packets' %}" class="btn btn-primary fw-bold"><i class="fa-solid fa-plus me-2"></i>THÊM GÓI MỚI</a>
+    </div>
+
+    <div class="row g-4">
+        {% for packet in packets %}
+        <div class="col-md-4">
+            <div class="custom-card h-100">
+                <div class="card-body-custom text-center p-5">
+                    <div class="mb-3">
+                        <i class="fa-solid fa-box-open fs-1 text-primary"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2">{{ packet.packagename }}</h5>
+                    <div class="h3 fw-bold text-danger mb-4">{{ packet.price|currency }} đ</div>
+                    
+                    <ul class="list-unstyled text-start mb-4" style="font-size: 14px;">
+                        <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Thời hạn: <strong>{{ packet.durationdays }} ngày</strong></li>
+                        <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Số tin đăng: <strong>{{ packet.postlimit }} tin</strong></li>
+                        <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Độ ưu tiên: <strong>Cấp {{ packet.priorityid.priorityid }}</strong></li>
+                    </ul>
+                    
+                        <a href="{% url 'admin_generic_edit' 'packets' packet.pk %}" class="btn btn-outline-primary w-100 fw-bold">CHỈNH SỬA THÔNG TIN</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% with page_obj=packets %}
+        {% include "admin/pagination.html" %}
+    {% endwith %}
+</div>
+{% endblock %}

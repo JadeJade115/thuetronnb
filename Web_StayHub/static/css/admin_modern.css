@@ -1,0 +1,198 @@
+/* Custom Modern Admin CSS - Square Corners */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --primary-color: #1a1a1a;
+    --accent-color: #3498db;
+    --success-color: #2ecc71;
+    --warning-color: #f1c40f;
+    --danger-color: #e74c3c;
+    --bg-light: #f4f7f6;
+    --border-color: #eeeeee;
+    --text-main: #2c3e50;
+    --text-muted: #7f8c8d;
+}
+
+body {
+    font-family: 'Inter', sans-serif !important;
+    background-color: var(--bg-light) !important;
+    color: var(--text-main);
+}
+
+/* Force Square Corners */
+* {
+    border-radius: 0 !important;
+}
+
+/* Card Styling */
+.card {
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03) !important;
+    margin-bottom: 1.5rem;
+    background: #fff;
+}
+
+.card-header {
+    background-color: #fff !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    padding: 1.25rem 1.5rem !important;
+}
+
+.card-title {
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    font-size: 0.8rem !important;
+    letter-spacing: 0.08em;
+    color: var(--primary-color);
+    margin: 0;
+}
+
+/* Stats Cards (Modified Small Box) */
+.small-box {
+    background: #fff !important;
+    color: var(--text-main) !important;
+    padding: 1.5rem !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03) !important;
+    margin-bottom: 1.5rem;
+    transition: transform 0.2s;
+    height: 100%;
+}
+
+.small-box:hover {
+    transform: translateY(-3px);
+}
+
+.small-box .inner h3 {
+    font-weight: 800 !important;
+    font-size: 2.2rem !important;
+    margin: 0 0 5px 0 !important;
+    color: var(--primary-color);
+}
+
+.small-box .inner p {
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0;
+}
+
+.small-box .icon {
+    display: none !important; /* Hide standard icon */
+}
+
+/* Color Accents for Stats Cards */
+.bg-info.small-box { border-top: 4px solid var(--accent-color) !important; }
+.bg-success.small-box { border-top: 4px solid var(--success-color) !important; }
+.bg-warning.small-box { border-top: 4px solid var(--warning-color) !important; }
+.bg-danger.small-box { border-top: 4px solid var(--danger-color) !important; }
+
+/* Buttons */
+.btn {
+    padding: 0.75rem 1.5rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    font-size: 0.7rem !important;
+    letter-spacing: 0.1em;
+    border-width: 2px !important;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: #fff !important;
+}
+
+.btn-primary:hover {
+    background-color: #333 !important;
+    border-color: #333 !important;
+}
+
+.btn-outline-primary {
+    color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    background: transparent !important;
+}
+
+/* Form Controls */
+.form-control {
+    border: 1px solid var(--border-color) !important;
+    padding: 0.75rem 1rem !important;
+    font-size: 0.9rem;
+    background-color: #fafafa !important;
+}
+
+.form-control:focus {
+    border-color: var(--primary-color) !important;
+    background-color: #fff !important;
+    box-shadow: none !important;
+}
+
+/* Tables */
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table thead th {
+    background-color: #fff;
+    border-top: none !important;
+    border-bottom: 2px solid var(--primary-color) !important;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    padding: 1.25rem 1rem !important;
+    letter-spacing: 0.05em;
+}
+
+.table td {
+    padding: 1.25rem 1rem !important;
+    vertical-align: middle !important;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(0,0,0,0.01);
+}
+
+/* Badges */
+.badge {
+    padding: 0.6em 1em !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    font-size: 0.6rem !important;
+    letter-spacing: 0.05em;
+}
+
+/* Filters bar */
+.filters-bar {
+    background: #fff;
+    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+    margin-bottom: 2rem;
+}
+
+/* Chart containers */
+.chart-container {
+    padding: 1rem;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+    background: #ccc;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}

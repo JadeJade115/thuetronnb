@@ -168,7 +168,9 @@
     <div class="container">
 
         <!-- Tiêu đề -->
-        <h1 class="page-title">Đăng tin cho thuê</h1>
+        <h1 class="page-title">
+            {% if is_edit %}Chỉnh sửa tin đăng{% elif is_repost %}Đăng lại tin{% else %}Đăng tin cho thuê{% endif %}
+        </h1>
 
         <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
@@ -178,14 +180,14 @@
                 <div class="section-title">Loại bất động sản <span class="required">*</span></div>
                 <div class="category-pills">
                     {% for cat in categories %}
-                    <div class="pill {% if forloop.first %}active{% endif %}"
+                    <div class="pill {% if is_edit or is_repost %}{% if room.categoryid.categoryid.strip == cat.categoryid.strip %}active{% endif %}{% else %}{% if forloop.first %}active{% endif %}{% endif %}"
                          onclick="selectCategory(this, '{{ cat.categoryid }}')">
                         {{ cat.name }}
                     </div>
                     {% endfor %}
                 </div>
                 <!-- Hidden input để gửi giá trị CategoryID -->
-                <input type="hidden" name="categoryid" id="selected_category" value="{% if categories %}{{ categories.0.categoryid }}{% endif %}">
+                <input type="hidden" name="categoryid" id="selected_category" value="{% if is_edit or is_repost %}{{ room.categoryid.categoryid }}{% else %}{% if categories %}{{ categories.0.categoryid }}{% endif %}{% endif %}">
             </div>
 
             <!-- Vị trí bất động sản -->
@@ -195,29 +197,29 @@
         <div>
             <label>Tỉnh/Thành phố <span class="required">*</span></label>
             <select id="city" class="form-control" required>
-                <option value="" selected disabled>Chọn Tỉnh/Thành</option>
+                <option value="" {% if not is_edit %}selected{% endif %} disabled>Chọn Tỉnh/Thành</option>
             </select>
-            <input type="hidden" name="city_name" id="city_name">
+            <input type="hidden" name="city_name" id="city_name" value="{{ room.city|default:'' }}">
         </div>
         <div>
             <label>Quận/Huyện <span class="required">*</span></label>
             <select id="district" class="form-control" required disabled>
-                <option value="" selected disabled>Chọn Quận/Huyện</option>
+                <option value="" {% if not is_edit %}selected{% endif %} disabled>Chọn Quận/Huyện</option>
             </select>
-            <input type="hidden" name="district_name" id="district_name">
+            <input type="hidden" name="district_name" id="district_name" value="{{ room.district|default:'' }}">
         </div>
         <div>
             <label>Phường/Xã <span class="required">*</span></label>
             <select id="ward" class="form-control" required disabled>
-                <option value="" selected disabled>Chọn Phường/Xã</option>
+                <option value="" {% if not is_edit %}selected{% endif %} disabled>Chọn Phường/Xã</option>
             </select>
-            <input type="hidden" name="ward_name" id="ward_name">
+            <input type="hidden" name="ward_name" id="ward_name" value="{{ room.ward|default:'' }}">
         </div>
     </div>
 
     <div class="form-group">
         <label>Địa chỉ chi tiết (Số nhà, tên đường) <span class="required">*</span></label>
-        <input type="text" name="address" id="address_detail" class="form-control" required>
+        <input type="text" name="address" id="address_detail" class="form-control" value="{{ room.street|default:'' }}" required>
     </div>
 
 </div>
@@ -228,7 +230,7 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                     <div>
                         <label>Diện tích <span class="required">*</span></label>
-                        <input type="number" step="0.1" name="area" class="form-control" placeholder="Diện tích (m²)" required>
+                        <input type="number" step="0.1" name="area" class="form-control" placeholder="Diện tích (m²)" value="{{ room.area|stringformat:".1f" }}" required>
                     </div>
                 </div>
             </div>
@@ -246,13 +248,22 @@
                         <p style="font-size: 12px; color: #6b7280;">Ảnh đầu tiên sẽ là ảnh bìa</p>
                         <input type="file" id="fileInput" name="images" multiple accept="image/*" style="display:none;" onchange="previewImages(this)">
                     </div>
-                    <div id="imagePreviewContainer" style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;"></div>
+                    <div id="imagePreviewContainer" style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+                        {% if is_edit or is_repost %}
+                            {% for img in room.images_set.all %}
+                                <div class="preview-item">
+                                    <img src="{{ img.imageurl }}">
+                                    <div class="remove-btn" title="Ảnh cũ sẽ bị xóa nếu bạn upload ảnh mới">!</div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
                 </div>
 
                 <!-- Tiêu đề tin đăng -->
                 <div class="form-group">
                     <label>Tiêu đề tin đăng <span class="required">*</span></label>
-                    <input type="text" name="title" class="form-control" placeholder="Tiêu đề tin đăng" maxlength="70" required>
+                    <input type="text" name="title" class="form-control" placeholder="Tiêu đề tin đăng" maxlength="70" value="{{ post.title|default:'' }}" required>
                     <small style="color:#6b7280; float:right;">0/70 kí tự</small>
                 </div>
 
@@ -260,7 +271,7 @@
                 <div class="form-group">
                     <label>Giá thuê <span class="required">*</span></label>
                     <div style="display: flex; gap: 8px;">
-                        <input type="number" step="0.1" name="price" class="form-control" placeholder="Giá thuê" required>
+                        <input type="number" step="0.1" name="price" class="form-control" placeholder="Giá thuê" value="{{ post.price|stringformat:".0f" }}" required>
                         <span style="align-self: center; font-weight: 500;">đ</span>
                     </div>
                 </div>
@@ -269,26 +280,45 @@
                 <!-- Mô tả -->
                 <div class="form-group">
                     <label>Mô tả <span class="required">*</span></label>
-                    <textarea name="description" class="form-control" rows="6" placeholder="Mô tả chi tiết về phòng..." required></textarea>
+                    <textarea name="description" class="form-control" rows="6" placeholder="Mô tả chi tiết về phòng..." required>{{ post.description|default:'' }}</textarea>
                     <small style="color:#6b7280; float:right;">0/1500 kí tự</small>
                 </div>
             </div>
 
-            <div class="mb-3">
-                <label class="form-label fw-bold text-primary">Sử dụng gói tin đăng (Để trống nếu không muốn sử dụng gói)</label>
-                <select name="user_packet" class="form-select"> <option value=""> None </option>
-                    {% for item in active_packets %}
-                        <option value="{{ item.userpacketid }}">
-                            {{ item.packageid.packagename }} (Còn {{ item.remainingpost }} lượt)
-                        </option>
-                    {% endfor %}
-                </select>
+            <!-- Tùy chọn Gói tin -->
+            <div class="form-section" style="background: #eff6ff; border: 1px solid #bfdbfe;">
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="usePacketToggle" onclick="togglePacketSelect()">
+                    <label class="form-check-label fw-bold text-dark" for="usePacketToggle">Sử dụng gói tin đăng đã mua</label>
+                </div>
+                
+                <div id="packetSelectContainer" style="display: none;">
+                    <label class="form-label small text-muted">Chọn gói tin bạn muốn áp dụng cho bài đăng này:</label>
+                    <select name="user_packet" class="form-select border-primary">
+                        <option value="">-- Chọn gói tin --</option>
+                        {% for item in active_packets %}
+                            <option value="{{ item.userpacketid }}">
+                                {{ item.packageid.packagename }} (Còn {{ item.remainingpost }} lượt - HSD: {{ item.enddate|date:"d/m/Y" }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <small id="singlePostNote" class="text-info d-block mt-2">
+                    <i class="fa-solid fa-circle-info me-1"></i> Bạn đang chọn <strong>Đăng tin lẻ</strong>. Sau khi nhấn "Đăng tin", vui lòng thanh toán để tin được hiển thị.
+                </small>
             </div>
 
             <!-- Nút hành động -->
-            <div class="form-actions">
-                <button type="button" class="btn btn-secondary">Xem trước</button>
-                <button type="submit" class="btn btn-primary">Đăng tin</button>
+            <div class="form-actions p-4 bg-white shadow-sm border-top sticky-bottom" style="z-index: 100; margin: 0 -24px -24px; border-radius: 0 0 16px 16px;">
+
+                
+                <button type="submit" name="action" value="draft" class="btn btn-light border px-4">
+                    <i class="fa-solid fa-file-pen me-2"></i>Lưu nháp
+                </button>
+                
+                <button type="submit" name="action" value="publish" class="btn btn-primary px-5 fw-bold" style="background: #f60; color: white;">
+                    <i class="fa-solid fa-paper-plane me-2"></i>{% if is_edit %}Cập nhật tin{% else %}Đăng tin ngay{% endif %}
+                </button>
             </div>
         </form>
 
@@ -296,6 +326,22 @@
 </main>
 
 <script>
+function togglePacketSelect() {
+    const isChecked = document.getElementById('usePacketToggle').checked;
+    const container = document.getElementById('packetSelectContainer');
+    const note = document.getElementById('singlePostNote');
+    
+    if (isChecked) {
+        container.style.display = 'block';
+        note.style.display = 'none';
+    } else {
+        container.style.display = 'none';
+        note.style.display = 'block';
+        // Reset select value if unchecked
+        document.querySelector('select[name="user_packet"]').value = "";
+    }
+}
+
 function selectCategory(element, catId) {
     // Bỏ active tất cả pill
     document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
@@ -307,9 +353,15 @@ function selectCategory(element, catId) {
 
     function previewImages(input) {
     const container = document.getElementById('imagePreviewContainer');
-    container.innerHTML = ''; // Reset lại preview mỗi khi chọn mới
+    container.innerHTML = ''; 
 
     if (input.files) {
+        if (input.files.length > 6) {
+            alert("Lỗi: Bạn chỉ được chọn tối đa 6 ảnh. Vui lòng chọn lại!");
+            input.value = ""; // Reset input
+            return;
+        }
+        
         Array.from(input.files).forEach((file, index) => {
             const reader = new FileReader();
 
@@ -337,13 +389,16 @@ function removeImage(index) {
 }
 
 // Bổ sung đếm kí tự cho Tiêu đề và Mô tả
-document.querySelector('input[name="title"]').oninput = function() {
-    this.nextElementSibling.innerText = `${this.value.length}/70 kí tự`;
-};
-
-document.querySelector('textarea[name="description"]').oninput = function() {
-    this.nextElementSibling.innerText = `${this.value.length}/1500 kí tự`;
-};
+function updateCounts() {
+    const titleInput = document.querySelector('input[name="title"]');
+    if (titleInput) titleInput.nextElementSibling.innerText = `${titleInput.value.length}/70 kí tự`;
+    
+    const descInput = document.querySelector('textarea[name="description"]');
+    if (descInput) descInput.nextElementSibling.innerText = `${descInput.value.length}/1500 kí tự`;
+}
+document.querySelector('input[name="title"]').oninput = updateCounts;
+document.querySelector('textarea[name="description"]').oninput = updateCounts;
+window.addEventListener('DOMContentLoaded', updateCounts);
 
     const host = "https://provinces.open-api.vn/api/";
 
@@ -427,6 +482,70 @@ function updateFullAddress() {
 
 document.getElementById("ward").addEventListener("change", updateFullAddress);
 document.getElementById("address_detail").addEventListener("input", updateFullAddress);
+
+{% if is_edit or is_repost %}
+// --- logic PRE-SELECT cho Edit/Repost Mode ---
+// Cải tiến: Dùng hàm đệ quy để đợi options load xong
+function preSelectLocation() {
+    const cityName = "{{ room.city }}";
+    const districtName = "{{ room.district }}";
+    const wardName = "{{ room.ward }}";
+
+    const citySelect = document.getElementById("city");
+    
+    // Đợi đến khi có danh sách tỉnh
+    if (citySelect.options.length <= 1) {
+        setTimeout(preSelectLocation, 200);
+        return;
+    }
+
+    for (let i = 0; i < citySelect.options.length; i++) {
+        const optText = citySelect.options[i].text.toLowerCase();
+        const targetCity = cityName.toLowerCase();
+        
+        if (optText === targetCity || optText.includes(targetCity) || targetCity.includes(optText)) {
+            citySelect.selectedIndex = i;
+            citySelect.dispatchEvent(new Event('change')); 
+            
+            // Tiếp tục cho Quận
+            let checkDist = setInterval(() => {
+                const distSelect = document.getElementById("district");
+                if (distSelect.options.length > 1) {
+                    clearInterval(checkDist);
+                    const targetDist = districtName.toLowerCase();
+                    for (let j = 0; j < distSelect.options.length; j++) {
+                        const dText = distSelect.options[j].text.toLowerCase();
+                        if (dText === targetDist || dText.includes(targetDist) || targetDist.includes(dText)) {
+                            distSelect.selectedIndex = j;
+                            distSelect.dispatchEvent(new Event('change'));
+
+                            // Tiếp tục cho Phường
+                            let checkWard = setInterval(() => {
+                                const wardSelect = document.getElementById("ward");
+                                if (wardSelect.options.length > 1) {
+                                    clearInterval(checkWard);
+                                    const targetWard = wardName.toLowerCase();
+                                    for (let k = 0; k < wardSelect.options.length; k++) {
+                                        const wText = wardSelect.options[k].text.toLowerCase();
+                                        if (wText === targetWard || wText.includes(targetWard) || targetWard.includes(wText)) {
+                                            wardSelect.selectedIndex = k;
+                                            wardSelect.dispatchEvent(new Event('change'));
+                                            break;
+                                        }
+                                    }
+                                }
+                            }, 100);
+                            break;
+                        }
+                    }
+                }
+            }, 100);
+            break;
+        }
+    }
+}
+preSelectLocation();
+{% endif %}
 </script>
 
 {% endblock %}

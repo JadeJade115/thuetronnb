@@ -1,0 +1,90 @@
+{% extends 'admin/base_admin_custom.html' %}
+{% load static %}
+
+{% block content %}
+<div class="custom-card">
+    <div class="card-header-custom">
+        <h5>{{ title }}</h5>
+    </div>
+    <div class="card-body-custom">
+        <div class="table-responsive">
+            <table class="table custom-table">
+                <thead>
+                    <tr>
+                        <th>Mã BC</th>
+                        <th>Tin đăng</th>
+                        <th>Người báo cáo</th>
+                        <th>Lý do</th>
+                        <th>Ngày gửi</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reports %}
+                    <tr>
+                        <td><span class="badge-id">{{ r.reportid }}</span></td>
+                        <td>
+                            <a href="{% url 'room_detail' r.roompostid.roompostid %}" target="_blank" class="fw-bold text-primary">
+                                {{ r.roompostid.title|truncatechars:30 }}
+                            </a>
+                            <br><small class="text-muted">Trạng thái tin: 
+                                {% if r.roompostid.status == 1 %}Hiện{% elif r.roompostid.status == 0 %}Đã khóa{% else %}Chờ{% endif %}
+                            </small>
+                        </td>
+                        <td>{{ r.userid.fullname }}</td>
+                        <td><div style="max-width: 200px; font-size: 13px;">{{ r.reason }}</div></td>
+                        <td>{{ r.createat|date:"H:i d/m/Y" }}</td>
+                        <td>
+                            {% if r.status == 0 %}
+                                <span class="status-badge status-warning">Chờ xử lý</span>
+                            {% elif r.status == 1 %}
+                                <span class="status-badge status-success">Đã xử lý (Khóa)</span>
+                            {% else %}
+                                <span class="status-badge status-danger" style="background: #eee; color: #666;">Bỏ qua</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if r.status == 0 %}
+                                <div class="btn-group">
+                                    <a href="{% url 'admin_report_handle' r.reportid 'hide' %}" class="btn btn-sm btn-danger" title="Khóa tin" onclick="return confirm('Bạn có chắc chắn muốn khóa tin đăng này?')">
+                                        <i class="fa-solid fa-lock"></i>
+                                    </a>
+                                    <a href="{% url 'admin_report_handle' r.reportid 'ignore' %}" class="btn btn-sm btn-secondary" title="Bỏ qua">
+                                        <i class="fa-solid fa-eye-slash"></i>
+                                    </a>
+                                </div>
+                            {% else %}
+                                <span class="text-muted small italic">Hoàn tất</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">Không có báo cáo nào.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge-id { 
+        background: #f1f5f9; 
+        padding: 4px 8px; 
+        font-weight: 700; 
+        font-family: 'Courier New', Courier, monospace;
+        color: #475569;
+        font-size: 0.85rem;
+    }
+    .custom-table tbody td {
+        vertical-align: middle;
+    }
+    .btn-group .btn {
+        margin-right: 5px;
+    }
+    .italic { font-style: italic; }
+</style>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .blog-page { background: #f4f7f6; padding: 40px 0; min-height: 80vh; }
+    .blog-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+    .blog-header { text-align: center; margin-bottom: 50px; }
+    .blog-header h1 { font-size: 32px; color: #14345c; margin-bottom: 15px; }
+    .blog-header p { color: #666; font-size: 16px; max-width: 600px; margin: 0 auto; }
+
+    .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; }
+    
+    .blog-card { 
+        background: #fff; border-radius: 16px; overflow: hidden; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s, box-shadow 0.3s;
+        display: flex; flex-direction: column;
+    }
+    .blog-card:hover { transform: translateY(-8px); box-shadow: 0 12px 30px rgba(0,0,0,0.1); }
+    
+    .blog-img { width: 100%; height: 200px; overflow: hidden; position: relative; }
+    .blog-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+    .blog-card:hover .blog-img img { transform: scale(1.1); }
+    
+    .blog-info { padding: 25px; flex: 1; display: flex; flex-direction: column; }
+    .blog-date { font-size: 12px; color: #23d6bc; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; display: block; }
+    .blog-title { 
+        font-size: 19px; font-weight: 700; color: #14345c; line-height: 1.4; 
+        margin-bottom: 12px; text-decoration: none; display: -webkit-box;
+        -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .blog-summary { font-size: 14px; color: #777; line-height: 1.6; margin-bottom: 20px; flex: 1; }
+    
+    .blog-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f0f0f0; padding-top: 15px; }
+    .blog-author { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #555; }
+    .blog-author img { width: 24px; height: 24px; border-radius: 50%; }
+    
+    .btn-read-more { font-size: 13px; font-weight: 700; color: #23d6bc; text-decoration: none; display: flex; align-items: center; gap: 5px; }
+    .btn-read-more:hover { text-decoration: underline; }
+</style>
+
+<div class="blog-page">
+    <div class="blog-container">
+        <div class="blog-header">
+            <h1>StayHub Blog & Kiến Thức</h1>
+            <p>Cung cấp các thông tin hữu ích, kinh nghiệm thuê phòng, mẹo trang trí nhà cửa và cập nhật thị trường bất động sản mới nhất.</p>
+        </div>
+
+        <div class="blog-grid">
+            {% for blog in blogs %}
+            <div class="blog-card">
+                <a href="{% url 'blog_detail' blog.blogid %}" class="blog-img">
+                    <img src="{{ blog.image|default:'https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' }}" alt="{{ blog.title }}">
+                </a>
+                <div class="blog-info">
+                    <span class="blog-date">{{ blog.createat|date:"d M, Y" }}</span>
+                    <a href="{% url 'blog_detail' blog.blogid %}" class="blog-title">{{ blog.title }}</a>
+                    <div class="blog-summary">{{ blog.summary|default:blog.content|truncatewords:25 }}</div>
+                    
+                    <div class="blog-footer">
+                        <div class="blog-author">
+                            <img src="{{ blog.author.avatar|default:'https://i.pravatar.cc/100' }}">
+                            <span>{{ blog.author.fullname|default:"Ban quản trị" }}</span>
+                        </div>
+                        <a href="{% url 'blog_detail' blog.blogid %}" class="btn-read-more">Xem thêm <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 100px;">
+                <img src="{% static 'images/empty-blog.png' %}" style="width: 150px; opacity: 0.3; margin-bottom: 20px;">
+                <p style="color: #999;">Hiện chưa có bài viết nào trong chuyên mục này.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <div style="margin-top: 50px;">
+            {% with page_obj=blogs %}
+                {% include 'pagination_user.html' %}
+            {% endwith %}
+        </div>
+    </div>
+</div>
+{% endblock %}

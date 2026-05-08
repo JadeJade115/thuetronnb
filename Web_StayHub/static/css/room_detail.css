@@ -338,6 +338,11 @@ body {
     color: #222;
 }
 
+/* Màu tiêu đề theo VIP */
+.title-vip-special { color: #e63946 !important; } /* VIP Đặc biệt - Đỏ */
+.title-vip { color: #ff9f1c !important; }         /* VIP - Cam */
+.title-normal { color: #222 !important; }          /* Thường - Đen */
+
 .room-meta-highline {
     margin: 12px 0 16px;
     font-size: 1.35em;

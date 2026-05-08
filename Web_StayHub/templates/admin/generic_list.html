@@ -1,0 +1,49 @@
+{% extends "admin/base_admin_custom.html" %}
+{% block title %}{{ title }} | StayHub Admin{% endblock %}
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="mb-4 d-flex justify-content-between">
+        <h4 class="fw-bold text-dark">{{ title }}</h4>
+        {% if model_name != 'priorities' and model_name != 'rooms' %}
+        <a href="{% url 'admin_generic_add' model_name %}" class="btn btn-primary btn-sm fw-bold">+ THÊM MỚI</a>
+        {% endif %}
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="custom-card shadow-sm border-0">
+                <div class="table-responsive">
+                    <table class="table custom-table mb-0">
+                        <thead>
+                            <tr class="bg-light">
+                                <th class="ps-4">Thông tin</th>
+                                <th class="text-end pe-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td class="ps-4 py-3">
+                                    <div class="fw-bold text-dark fs-6">
+                                        {% if item.name %}{{ item.name }}{% elif item.packagename %}{{ item.packagename }}{% elif item.title %}{{ item.title }}{% else %}Cấp {{ item.priorityid }}{% endif %}
+                                    </div>
+                                    <div class="small text-muted">ID: {{ item.pk }}</div>
+                                </td>
+                                <td class="text-end pe-4 py-3">
+                                    <a href="{% url 'admin_generic_edit' model_name item.pk %}" class="btn btn-sm btn-outline-primary border-0 me-1" title="Chỉnh sửa">
+                                        <i class="fa-solid fa-pen-to-square fs-6"></i>
+                                    </a>
+                                    <!-- Nút xóa đã được ẩn theo yêu cầu -->
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% with page_obj=items %}
+                    {% include "admin/pagination.html" %}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

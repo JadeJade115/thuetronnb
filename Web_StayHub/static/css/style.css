@@ -9,6 +9,14 @@
     --text-muted: #6e778a;
     --border: #e4ecf2;
     --shadow: 0 2px 12px rgba(20,52,92,0.05);
+    
+    /* VIP Colors */
+    --color-vip-nb: #E03C31;
+    --color-vip-1: #E13977;
+    --color-vip-2: #FF8200;
+    --color-vip-3: #005699;
+    --color-free: #055699;
+
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -22,35 +30,167 @@ body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(
 
 .stayhub-header { background: var(--surface); box-shadow: var(--shadow); position: sticky; top: 0; z-index: 1000; }
 .header-top { padding: 16px 0; border-bottom: 1px solid var(--border); }
-.logo { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--primary); letter-spacing: 1px; text-decoration: none;}
-.logo span { color: var(--accent); }
+.logo { 
+    font-family: 'Playfair Display', serif; 
+    font-size: 30px; 
+    font-weight: 800; 
+    color: #14345c; 
+    letter-spacing: -0.5px; 
+    text-decoration: none;
+    flex-shrink: 0; /* Đảm bảo logo không bị mất */
+}
+.logo span { color: #E03C31; }
 
-.search-wrapper { display: flex; align-items: center; gap: 14px; }
-.search-bar {
-    background: #eef5fa;
-    border-radius: 36px; padding: 9px 22px;
-    display: flex; align-items: center; width: 370px;
-    box-shadow: 0 2px 8px rgb(20 52 92 / 3%);
-}
-.search-bar input {
-    background: transparent; border: none; outline: none; flex: 1;
-    margin-left: 10px; font-size: 15px;
-    color: var(--text-main);
-}
-.btn-filter-pill {
-    background: var(--surface); border: 1px solid var(--border);
-    padding: 8px 18px; border-radius: 36px; cursor: pointer; font-weight: 600;
-    font-size: 13px; color: var(--primary); transition: background .18s;
-}
-.btn-filter-pill:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-.auth-buttons a.btn-post-mint {
-    background: var(--accent); color: #fff; padding: 10px 18px;
-    border-radius: 8px; text-decoration: none; font-weight: 600;
-    font-size: 14px; transition: background .18s;
-    box-shadow: 0 2px 8px var(--accent-hover);
+.search-wrapper {
+    flex: 1;
+    margin: 0 20px;
+    display: flex;
+    flex-direction: row !important;
+    justify-content: center;
+    align-items: center;
 }
-.auth-buttons .btn-post-mint:hover { background: var(--accent-hover); }
+
+.filter-bar-horizontal {
+    background: #febb02;
+    padding: 5px;
+    border-radius: 8px;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch;
+    gap: 5px;
+    width: 100%;
+    max-width: 1100px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.filter-item {
+    flex: 1;
+    background: #fff;
+    border-radius: 5px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    min-width: 120px;
+}
+
+.filter-item .label {
+    font-size: 10px;
+    color: #888;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.filter-item .value {
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.filter-item i.fa-chevron-down {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    color: #aaa;
+}
+
+.btn-search-main {
+    background: #007bff;
+    color: #fff !important;
+    border: none;
+    border-radius: 5px;
+    padding: 0 20px;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.btn-search-main:hover {
+    background: #0056b3;
+}
+
+.btn-post-orange {
+    background: #ff5a00;
+    color: #fff !important;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.btn-post-orange:hover {
+    background: #e65100;
+}
+
+
+/* --- SIDEBAR WIDGETS PREMIUM --- */
+.sidebar-right .widget {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+
+.widget-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #14345c;
+    margin-bottom: 20px;
+    padding-left: 15px;
+    position: relative;
+    border-bottom: none;
+}
+
+.widget-title::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 24px;
+    background: #23d6bc; /* Màu xanh Teal */
+    border-radius: 2px;
+}
+
+.widget-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.widget-grid a {
+    text-decoration: none;
+    color: #444;
+    font-size: 14px;
+    transition: 0.2s;
+    display: block;
+}
+
+.widget-grid a:hover {
+    color: #23d6bc;
+    transform: translateX(3px);
+}
 
 .header-bottom { background: #fff; }
 .nav-categories { list-style: none; display: flex; justify-content: center; gap: 18px; padding: 10px 0; }
@@ -63,10 +203,11 @@ body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(
     color: var(--primary); border-bottom: 2px solid var(--primary);
 }
 
+
 .stayhub-main-container { padding: 32px 0; }
 .main-layout-grid {
     display: grid;
-    grid-template-columns: 180px 2fr 260px;  /* giữ layout trên desktop sẽ rất rộng */
+    grid-template-columns: 260px 2fr 260px;  /* Cân bằng tuyệt đối 2 bên sidebar */
     gap: 30px;
     align-items: start;
 }
@@ -144,14 +285,22 @@ body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(
 }
 .ad-block {
     background: #fff;
-    border-radius: 11px;
-    box-shadow: 0 2px 8px rgba(14,52,80,0.07);
-    padding: 10px;
+    border-radius: 16px; /* Bo góc lớn theo form chung của site */
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    padding: 15px;
     border: 1px solid var(--border);
+    transition: all 0.3s ease;
+}
+.ad-block:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.12);
 }
 .ad-block img {
     width: 100%;
-    border-radius: 7px;
+    height: auto;
+    min-height: 350px; /* Làm cho quảng cáo trông dài hơn */
+    object-fit: cover;
+    border-radius: 12px;
     display: block;
 }
 .ad-block-small img {
@@ -166,6 +315,22 @@ body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(
 
 .sidebar-left .ad-sticky { position: sticky; top: 130px; }
 .sidebar-left img { width: 100%; border-radius: 12px; }
+.sidebar-right {
+    position: sticky;
+    top: 100px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    padding-right: 5px; /* Space for scrollbar */
+}
+
+/* Custom scrollbar for filter sidebar */
+.sidebar-right::-webkit-scrollbar {
+    width: 4px;
+}
+.sidebar-right::-webkit-scrollbar-thumb {
+    background: #e4ecf2;
+    border-radius: 10px;
+}
 .sidebar-right .widget { margin-bottom: 20px; }
 
 .content-white-box {
@@ -195,130 +360,304 @@ body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(
     content: ''; position: absolute; bottom: -2px; left: 0; width: 100%;
     height: 2px; background: var(--primary);
 }
-/* 1. CSS CHUNG CHO CONTAINER DANH SÁCH */
+
+    /* --- THIẾT KẾ THẺ TIN DỌC ĐỒNG NHẤT (UNIFIED VERTICAL CARD) --- */
     .listings-container {
-        max-width: 900px;
-        margin: 0 auto;
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-        background-color: #f4f4f4;
-        padding: 10px;
-        font-family: Arial, sans-serif;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 25px;
+        background: transparent;
+        padding: 0;
+        margin-bottom: 40px;
     }
 
-    /* 2. CSS CHO TIN VIP NỔI BẬT (PK_VIPNB) - GIAO DIỆN COLLAGE LỚN */
+    .listing-card {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #eee;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s ease;
+        position: relative;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .listing-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    /* Khung ảnh Collage phía trên */
+    .card-gallery {
+        width: 100%;
+        height: 300px;
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 2px;
+        background: #fff !important; 
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .card-gallery div, .card-gallery img {
+        background: #fff !important;
+    }
+
+    .main-img-wrap { grid-column: 1 / 2; grid-row: 1 / 3; }
+    .sub-img-wrap-1 { grid-column: 2 / 4; grid-row: 1 / 2; }
+    .sub-img-wrap-2 { grid-column: 2 / 3; grid-row: 2 / 3; }
+    .sub-img-wrap-3 { grid-column: 3 / 4; grid-row: 2 / 3; }
+
+    .card-gallery img {
+        width: 100%;
+        height: 100% !important;
+        object-fit: cover !important;
+        display: block;
+        transition: transform 0.5s ease;
+    }
+    .listing-card:hover .card-gallery img {
+        transform: scale(1.05);
+    }
+
+    /* Badge VIP Nổi bật */
+    .badge-vipnb {
+        position: absolute;
+        top: 12px; left: 12px;
+        background: #E03C31; color: #fff;
+        padding: 4px 12px; font-size: 11px; font-weight: 800;
+        border-radius: 4px; z-index: 5;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    /* Nội dung bên dưới ảnh */
+    .card-content {
+        padding: 20px;
+    }
+
+    .card-title-line {
+        margin-bottom: 12px;
+    }
+    .star-rating { color: #FFBA00; font-size: 13px; margin-bottom: 6px; display: block; }
+    .title-link {
+        font-size: 18px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #2c3e50;
+        text-decoration: none;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        transition: color 0.2s;
+    }
+    .title-link:hover { color: #E03C31; }
+
+    /* Thông tin Meta: Giá - Diện tích - Địa chỉ */
+    .card-meta-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+    .price-green { color: #10B981; font-weight: 800; font-size: 16px; }
+    .meta-item { color: #666; font-size: 14px; font-weight: 500; }
+    .meta-sep { color: #ddd; }
+
+    .card-desc-snippet {
+        font-size: 14px;
+        color: #777;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* Footer thẻ */
+    .card-footer-modern {
+        border-top: 1px solid #f5f5f5;
+        padding-top: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .footer-user { display: flex; align-items: center; gap: 12px; }
+    .footer-user img { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #eee; }
+    .user-name-box .name { font-weight: 600; font-size: 14px; color: #333; display: block; }
+    .user-name-box .time { font-size: 12px; color: #999; }
+
+    .footer-actions { display: flex; align-items: center; gap: 15px; }
+    .btn-phone-green {
+        background: #10B981; color: #fff;
+        padding: 8px 16px; border-radius: 25px;
+        font-size: 14px; font-weight: 700; text-decoration: none;
+        display: flex; align-items: center; gap: 8px;
+        box-shadow: 0 4px 10px rgba(16,185,129,0.2);
+        transition: background 0.2s;
+    }
+    .btn-phone-green:hover { background: #059669; }
+    .btn-save-heart { font-size: 20px; color: #ccc; cursor: pointer; transition: 0.2s; }
+    .btn-save-heart:hover { color: #999; }
+    .btn-save-heart.active { color: #E03C31; }
+
+    /* --- TIN VIP NỔI BẬT (PK_VIPNB) - GIAO DIỆN NGANG CAO CẤP --- */
     .listing-card.pkg-PK_VIPNB {
         display: flex;
-        background: #fff;
+        background: #FFFDF7;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #FFBA00;
+        margin-bottom: 20px;
+        padding: 15px;
+        gap: 20px;
+        transition: 0.3s;
+        box-shadow: 0 2px 10px rgba(255,186,0,0.1);
+    }
+    .listing-card.pkg-PK_VIPNB:hover {
+        box-shadow: 0 5px 20px rgba(255,186,0,0.2);
+    }
+
+    .pkg-PK_VIPNB .card-gallery {
+        flex: 0 0 320px;
+        height: 210px;
+        position: relative;
+        display: flex;
+        gap: 2px;
         border-radius: 8px;
         overflow: hidden;
-        border: 2px solid #FFBA00; /* Viền vàng nổi bật */
-        background-color: #FFF9EB; /* Nền vàng nhạt */
-        padding: 15px;
+        background: #fff !important;
+    }
+
+    /* Nhãn VIP Nổi bật nhỏ gọn */
+    .badge-vipnb {
+        position: absolute;
+        top: 10px; left: 10px;
+        background: #E03C31; color: #fff;
+        padding: 3px 10px; font-size: 11px; font-weight: 800;
+        border-radius: 4px; z-index: 5;
+    }
+
+    /* --- TIN THƯỜNG / VIP 1,2,3 - GIAO DIỆN NGANG GỌN GÀNG --- */
+    .listing-card.standard {
+        display: flex;
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        border-bottom: 1px solid #eee;
+        margin-bottom: 15px;
+        padding: 12px;
         gap: 15px;
         transition: 0.3s;
     }
+    .listing-card.standard:hover {
+        background: #fdfdfd;
+    }
 
-    /* Cấu trúc Collage Ảnh - Grid */
-    .pkg-PK_VIPNB .card-gallery {
-        flex: 0 0 350px; /* Tăng độ rộng phần ảnh */
-        height: 230px; /* Tăng chiều cao phần ảnh */
-        display: grid;
-        grid-template-columns: 2fr 1fr; /* 1 ảnh lớn (2 phần), 1 cột ảnh nhỏ (1 phần) */
-        grid-template-rows: repeat(2, 1fr); /* 2 hàng ảnh nhỏ */
-        gap: 2px; /* Khoảng cách giữa các ảnh nhỏ */
+    .standard .card-gallery {
+        flex: 0 0 240px;
+        height: 160px;
         position: relative;
-    }
-
-    /* Ảnh lớn bên trái - chiếm 2 hàng */
-    .pkg-PK_VIPNB .main-img-wrap {
-        grid-column: 1 / 2;
-        grid-row: 1 / 3;
+        border-radius: 8px;
         overflow: hidden;
+        background: #fff !important;
     }
 
-    /* Ảnh nhỏ 1 - hàng 1 */
-    .pkg-PK_VIPNB .sub-img-wrap-1 {
-        grid-column: 2 / 3;
-        grid-row: 1 / 2;
-        overflow: hidden;
+    /* Sửa lỗi Nhãn VIP 1,2,3 bị to */
+    .badge-vip {
+        position: absolute;
+        top: 8px; left: 8px;
+        padding: 2px 8px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #fff;
+        border-radius: 3px;
+        z-index: 5;
+        text-transform: uppercase;
     }
+    .badge-vip.pkg-PK_VIP1 { background: var(--color-vip-1); }
+    .badge-vip.pkg-PK_VIP2 { background: var(--color-vip-2); }
+    .badge-vip.pkg-PK_VIP3 { background: var(--color-vip-3); }
 
-    /* Ảnh nhỏ 2 - hàng 2 */
-    .pkg-PK_VIPNB .sub-img-wrap-2 {
-        grid-column: 2 / 3;
-        grid-row: 2 / 3;
-        overflow: hidden;
-    }
-
-    .pkg-PK_VIPNB .card-gallery img {
-        width: 100%; height: 100%; object-fit: cover;
-    }
-
-    /* Nhãn "Tin nổi bật" trên ảnh lớn */
-    .badge-vipnb {
+    /* Image count badge */
+    .img-count-badge {
         position: absolute;
         bottom: 8px; left: 8px;
-        background: #E03C31; color: #fff;
-        padding: 3px 8px; font-size: 11px; font-weight: bold; border-radius: 3px;
-        z-index: 2;
+        background: rgba(0,0,0,0.6);
+        color: #fff;
+        padding: 2px 8px;
+        font-size: 11px;
+        border-radius: 4px;
+        z-index: 5;
     }
 
-    /* CSS INFO CHO TIN VIPNB - ĐẸP NHƯ MẪU */
-    .pkg-PK_VIPNB .card-info {
-        flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+    /* Collage layout chuẩn cho tin ngang */
+    .collage-layout {
+        display: flex;
+        width: 100%; height: 100%;
+        gap: 2px;
+    }
+    .collage-main { flex: 1.5; height: 100%; overflow: hidden; position: relative; }
+    .collage-subs { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .c-sub { flex: 1; overflow: hidden; }
+    
+    .card-gallery img {
+        width: 100%; height: 100% !important;
+        object-fit: cover !important;
+        transition: transform 0.5s ease;
+    }
+    .listing-card:hover .card-gallery img { transform: scale(1.05); }
+
+    /* Nội dung Info bên phải */
+    .card-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
     }
 
-    /* Meta text nhỏ (Nội thất đầy đủ) */
-    .info-meta-top { font-size: 13px; color: #888; margin-bottom: 2px; }
+    .title-link {
+        font-size: 16px;
+        font-weight: 700;
+        color: #2c3e50;
+        text-decoration: none;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 8px;
+        transition: color 0.2s;
+    }
+    .listing-card:hover .title-link { color: #E03C31; }
 
-    /* Tiêu đề VIPNB: Đỏ đậm, to, nổi bật */
-    .pkg-PK_VIPNB .title-link-PK_VIPNB {
-        color: #E03C31 !important; font-size: 18px; font-weight: 800; line-height: 1.3;
-        margin-bottom: 8px; display: block; text-decoration: none;
-    }
+    .price-value { color: #E03C31; font-weight: 800; font-size: 17px; }
+    .card-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #666; margin-top: 5px; }
+    .area-value { font-weight: 600; }
 
-    /* Giá: To, Đỏ */
-    .pkg-PK_VIPNB .price-value {
-        color: #E03C31; font-size: 20px; font-weight: bold; margin-bottom: 8px;
+    .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #f9f9f9;
+        font-size: 12px;
+        color: #999;
     }
+    .author { display: flex; align-items: center; gap: 5px; font-weight: 500; }
+    .btn-save { background: none; border: none; color: #ccc; font-size: 18px; cursor: pointer; transition: 0.2s; }
+    .btn-save:hover { color: #E03C31; }
 
-    /* Meta địa chỉ: Màu xanh teal đẹp */
-    .pkg-PK_VIPNB .location-meta { font-size: 14px; color: #00796B; margin-bottom: 15px; }
+    /* Background & Border cho từng loại Card */
+    .listing-card.pkg-PK_VIPNB { background-color: #FFF9EB; border: 1px solid #FFBA00; }
+    .listing-card.pkg-PK_VIP1 { background-color: #FFF5F8; border-bottom: 1px solid #FFD1DF; }
+    .listing-card.pkg-PK_VIP2 { background-color: #FFF9F2; border-bottom: 1px solid #FFE4CC; }
+    .listing-card.pkg-PK_VIP3 { background-color: #F2F8FF; border-bottom: 1px solid #CCE5FF; }
 
-    /* Footer: User + Đăng tin */
-    .pkg-PK_VIPNB .card-footer {
-        display: flex; justify-content: space-between; align-items: center;
-        border-top: 1px solid #FFBA00; padding-top: 10px; font-size: 13px; color: #888;
-    }
-
-    /* CSS CHO TIN CÒN LẠI (VIP1, VIP2, FREE) - GIAO DIỆN HÀNG NGANG CHUẨN ĐÃ SỬA HÔM TRƯỚC */
-    .listing-card.standard {
-        display: flex; background: #fff; border-radius: 8px; overflow: hidden;
-        border-bottom: 1px solid #eee; padding: 12px; gap: 15px; transition: 0.3s;
-    }
-    .standard .card-gallery { flex: 0 0 240px; height: 160px; position: relative; }
-    .standard .card-gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
-    .standard .badge-vip {
-        position: absolute; bottom: 5px; left: 5px; background: #FF8200; color: #fff;
-        padding: 2px 8px; font-size: 11px; font-weight: bold; border-radius: 2px;
-    }
-    .standard .card-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .standard .title-link {
-        text-decoration: none; color: #2c3e50; font-weight: 600; font-size: 16px;
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    /* Màu sắc theo loại tin */
-    .title-link-PK_VIP1 { color: #ff8200; }
-    .title-link-PK_VIP2 { color: #cc3399; }
-
-    .standard .price-value { color: #d0021b; font-size: 18px; font-weight: bold; margin-top: 8px; }
-    .standard .card-meta { font-size: 14px; color: #777; margin-top: 5px; }
-    .standard .card-footer {
-        display: flex; justify-content: space-between; align-items: center;
-        margin-top: auto; padding-top: 10px; border-top: 1px solid #f9f9f9; font-size: 12px; color: #999;
-    }
 .author { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted);}
 .author img { width: 25px; height: 25px; border-radius: 50%;}
 
@@ -459,7 +798,7 @@ body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(
         width: 100%;
         max-width: 550px;
         position: relative;
-        overflow: hidden;
+        overflow: visible;
         box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     }
 
@@ -774,19 +1113,25 @@ body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(
     color: #6b7280;
 }
 
-/* Tiêu đề đỏ như ảnh */
-.card-title a {
-    color: #ef4444;
-    font-weight: 700;
+/* Màu tiêu đề theo loại tin - phongtro123 Style */
+.listing-card .title-link {
+    font-size: 18px;
+    line-height: 1.4;
     text-transform: uppercase;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 5px;
 }
 
-/* Màu tiêu đề theo loại tin */
-.title-link-PK_VIPNB { color: #E03C31 !important; font-weight: 800; } /* Đỏ đậm nổi bật */
-.title-link-PK_VIP2 { color: #FF6600 !important; } /* Cam */
-.title-link-PK_VIP1 { color: #0078D4 !important; } /* Xanh chuyên nghiệp */
-.title-link-PK_VIP3 { color: #cc3399 !important; } /* Tím nhãn VIP */
-.title-link-PK_FREE { color: #055699; } /* Mặc định */
+.listing-card.pkg-PK_VIPNB .title-link { color: #E03C31 !important; font-weight: 800 !important; font-size: 20px; }
+.listing-card.pkg-PK_VIP1 .title-link { color: #EA2E9D !important; font-weight: 700; }
+.listing-card.pkg-PK_VIP2 .title-link { color: #FF9800 !important; font-weight: 700; }
+.listing-card.pkg-PK_VIP3 .title-link { color: #1565C0 !important; font-weight: 700; }
+.listing-card.pkg-PK_FREE .title-link { color: #055699 !important; font-weight: 700; }
+
+.star-rating { color: #FFD700; margin-right: 5px; font-size: 14px; }
+
+
 
 /* Khung đặc biệt cho Tin VIP Nổi Bật */
 .listing-card.pkg-PK_VIPNB {
@@ -801,10 +1146,42 @@ body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(
     padding: 3px 8px; font-size: 11px; font-weight: bold; border-radius: 3px; z-index: 2;
 }
 
+/* --- WIDGET TIN MỚI ĐĂNG (SIDEBAR) --- */
+.side-post-list { list-style: none; padding: 0; margin: 0; }
+.side-post-item { margin-bottom: 15px; border-bottom: 1px solid #f5f5f5; padding-bottom: 10px; }
+.side-post-link { display: flex; gap: 12px; text-decoration: none; align-items: flex-start; }
+
+.side-post-thumb {
+    flex: 0 0 65px;
+    width: 65px;
+    height: 65px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #fff !important; /* Diệt màu đỏ */
+    border: 1px solid #eee;
+}
+
+.side-post-info { flex: 1; min-width: 0; }
+.side-post-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0 0 5px 0;
+    color: #333;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.side-post-title-PK_VIPNB { color: #E03C31; }
+.side-post-meta { font-size: 12px; color: #E03C31; font-weight: 700; }
+
 .badge-vip {
     position: absolute; top: 10px; left: 10px;
     background: #FFBA00; color: #333;
-    padding: 3px 8px; font-size: 11px; font-weight: bold; border-radius: 3px; z-index: 2;
+    padding: 2px 8px; font-size: 10px; font-weight: 800; border-radius: 3px; z-index: 10;
+    text-transform: uppercase;
+    width: auto !important; height: auto !important;
 }
 
 /* Icon Video */

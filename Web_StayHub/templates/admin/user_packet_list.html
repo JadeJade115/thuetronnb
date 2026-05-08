@@ -1,0 +1,55 @@
+{% extends "admin/base_admin_custom.html" %}
+{% block title %}Gói của người dùng | StayHub Admin{% endblock %}
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="mb-4">
+        <h4 class="fw-bold text-dark">Gói dịch vụ đang sử dụng</h4>
+    </div>
+    <div class="custom-card">
+        <div class="table-responsive">
+            <table class="table custom-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Người dùng</th>
+                        <th>Gói dịch vụ</th>
+                        <th>Thời gian</th>
+                        <th>Tin còn lại</th>
+                        <th class="text-center">Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for up in user_packets %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold">{{ up.userid.fullname }}</div>
+                            <div class="small text-muted">{{ up.userid.phone }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-primary">{{ up.packageid.packagename }}</div>
+                        </td>
+                        <td>
+                            <div class="small">Bắt đầu: {{ up.startdate|date:"d/m/Y" }}</div>
+                            <div class="small text-danger">Hết hạn: {{ up.enddate|date:"d/m/Y" }}</div>
+                        </td>
+                        <td class="text-center fw-bold">{{ up.remainingpost }}</td>
+                        <td class="text-center">
+                            {% if up.status == 1 %}
+                                <span class="status-badge status-success">Đang dùng</span>
+                            {% else %}
+                                <span class="status-badge status-danger">Hết hạn</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'admin_generic_edit' 'user-packets' up.pk %}" class="btn btn-sm btn-light border" title="Chỉnh sửa"><i class="fa-solid fa-pen"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% with page_obj=user_packets %}
+        {% include "admin/pagination.html" %}
+    {% endwith %}
+</div>
+{% endblock %}

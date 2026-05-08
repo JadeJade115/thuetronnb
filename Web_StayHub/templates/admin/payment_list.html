@@ -1,0 +1,59 @@
+{% extends "admin/base_admin_custom.html" %}
+{% load static currency_filters %}
+{% block title %}Quản lý Thanh toán | StayHub Admin{% endblock %}
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="mb-4">
+        <h4 class="fw-bold text-dark">Lịch sử Thanh toán</h4>
+    </div>
+    <div class="custom-card">
+        <div class="table-responsive">
+            <table class="table custom-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Mã GD</th>
+                        <th>Người dùng</th>
+                        <th>Loại dịch vụ</th>
+                        <th>Số tiền</th>
+                        <th>Phương thức</th>
+                        <th>Ngày tạo</th>
+                        <th class="text-center">Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr>
+                        <td class="fw-bold">#{{ p.paymentid }}</td>
+                        <td>{{ p.userid.fullname }}</td>
+                        <td>
+                            <small class="text-muted">
+                                {% if p.userpacketid %}
+                                    {{ p.userpacketid.packageid.packagename }}
+                                {% elif p.roompostid %}
+                                    {{ p.roompostid.priorityid.priorityname }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </small>
+                        </td>
+                        <td class="fw-bold text-primary">{{ p.amount|currency }} đ</td>
+                        <td>{{ p.paymenttypeid.name }}</td>
+                        <td class="small">{{ p.paymentdate|date:"d/m/Y H:i" }}</td>
+                        <td class="text-center">
+                            {% if p.status == 1 %}
+                                <span class="status-badge status-success">Thành công</span>
+                            {% else %}
+                                <span class="status-badge status-warning">Đang xử lý</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% with page_obj=payments %}
+        {% include "admin/pagination.html" %}
+    {% endwith %}
+</div>
+{% endblock %}
